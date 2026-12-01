@@ -1,0 +1,28 @@
+import { db } from "./connection";
+import tabelAwal from "./migrations/001_tabel_awal";
+
+// Daftar migrasi, dijalankan berurutan. Migrasi baru tinggal ditambahkan di sini.
+const daftarMigrasi = [tabelAwal];
+
+// Tabel pencatat: migrasi mana saja yang sudah pernah dijalankan
+db.exec(`
+CREATE TABLE IF NOT EXISTS migrasi (
+  nama TEXT PRIMARY KEY,
+  dijalankan_pada TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+
+for (const m of daftarMigrasi) {
+  const sudah = db.query("SELECT 1 FROM migrasi WHERE nama = ?").get(m.nama);
+  if (sudah) {
+    console.log("Dilewati (sudah pernah dijalankan):", m.nama);
+    continue;
+  }
+  db.transaction(() => {
+    db.exec(m.sql);
+    db.query("INSERT INTO migrasi (nama) VALUES (?)").run(m.nama);
+  })();
+  console.log("Dijalankan:", m.nama);
+}
+
+console.log("Migrasi selesai");
