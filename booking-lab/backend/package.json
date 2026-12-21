@@ -21,6 +21,7 @@
     "db:reset": "bun src/db/reset.ts && bun run migrate && bun run seed",
     "db:users": "bun src/db/lihat_users.ts",
     "tes:login": "bun tes/login.ts",
-    "tes:penjaga": "bun tes/penjaga.ts"
+    "tes:penjaga": "bun tes/penjaga.ts",
+    "tes:pekan": "bun tes/pekan.ts"
   }
 }
