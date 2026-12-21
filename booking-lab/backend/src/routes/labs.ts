@@ -1,8 +1,14 @@
 import { Elysia } from "elysia";
 import { db } from "../db/connection";
+import { authPlugin, wajibLogin } from "../middleware/auth";
 
 export const labsRoutes = new Elysia({ prefix: "/api/labs" })
-  // Daftar semua lab
-  .get("/", () => {
-    return db.query("SELECT * FROM labs ORDER BY id").all();
-  });
+  .use(authPlugin)
+  // Daftar semua lab (harus login)
+  .get(
+    "/",
+    () => {
+      return db.query("SELECT * FROM labs ORDER BY id").all();
+    },
+    { beforeHandle: wajibLogin }
+  );
