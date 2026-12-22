@@ -1,0 +1,32 @@
+import { Elysia, t } from "elysia";
+import { authPlugin, wajibPeran } from "../middleware/auth";
+import { ajukanBooking } from "../services/booking";
+
+export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
+  .use(authPlugin)
+
+  // Ajukan booking lab (hanya mahasiswa)
+  .post(
+    "/",
+    ({ body, set, pengguna }) => {
+      const hasil = ajukanBooking(pengguna!, body);
+
+      if (!hasil.ok) {
+        set.status = hasil.status;
+        return { error: hasil.error };
+      }
+
+      set.status = 201;
+      return { pesan: "Pengajuan terkirim, menunggu persetujuan laboran", booking: hasil.booking };
+    },
+    {
+      beforeHandle: wajibPeran("mahasiswa"),
+      body: t.Object({
+        lab_id: t.Integer(),
+        tanggal: t.String(),
+        slot_mulai: t.Integer(),
+        slot_selesai: t.Integer(),
+        keperluan: t.String(),
+      }),
+    }
+  );

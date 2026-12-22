@@ -22,6 +22,7 @@
     "db:users": "bun src/db/lihat_users.ts",
     "tes:login": "bun tes/login.ts",
     "tes:penjaga": "bun tes/penjaga.ts",
-    "tes:pekan": "bun tes/pekan.ts"
+    "tes:pekan": "bun tes/pekan.ts",
+    "tes:booking": "bun tes/booking.ts"
   }
 }

@@ -5,15 +5,33 @@ import { adminRoutes } from "./routes/admin";
 import { labsRoutes } from "./routes/labs";
 import { slotsRoutes } from "./routes/slots";
 import { jadwalRoutes } from "./routes/jadwal";
+import { bookingRoutes } from "./routes/bookings";
 
 const app = new Elysia()
   .use(cors())
+
+  // Penanganan kesalahan terpusat: jawaban selalu berbentuk JSON yang rapi
+  .onError({ as: "global" }, ({ code, error, set }) => {
+    if (code === "VALIDATION") {
+      set.status = 422;
+      return { error: "Data yang dikirim tidak lengkap atau tidak valid" };
+    }
+    if (code === "NOT_FOUND") {
+      set.status = 404;
+      return { error: "Alamat tidak ditemukan" };
+    }
+    console.error(error);
+    set.status = 500;
+    return { error: "Terjadi kesalahan pada server" };
+  })
+
   .get("/", () => ({ app: "SIMLAB API", status: "ok" }))
   .use(authRoutes)
   .use(adminRoutes)
   .use(labsRoutes)
   .use(slotsRoutes)
   .use(jadwalRoutes)
+  .use(bookingRoutes)
   .listen(3000);
 
 console.log(`Server jalan di http://localhost:${app.server?.port}`);
