@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia";
 import { authPlugin, wajibPeran } from "../middleware/auth";
-import { ajukanBooking } from "../services/booking";
+import { ajukanBooking, batalkanBooking, daftarBookingSaya } from "../services/booking";
 
 export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
   .use(authPlugin)
@@ -28,5 +28,28 @@ export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
         slot_selesai: t.Integer(),
         keperluan: t.String(),
       }),
+    }
+  )
+
+  // Riwayat booking milik sendiri
+  .get("/saya", ({ pengguna }) => daftarBookingSaya(pengguna!.id), {
+    beforeHandle: wajibPeran("mahasiswa"),
+  })
+
+  // Batalkan booking milik sendiri
+  .delete(
+    "/:id",
+    ({ params, set, pengguna }) => {
+      const hasil = batalkanBooking(pengguna!, params.id);
+
+      if (!hasil.ok) {
+        set.status = hasil.status;
+        return { error: hasil.error };
+      }
+      return { pesan: "Booking dibatalkan", booking: hasil.booking };
+    },
+    {
+      beforeHandle: wajibPeran("mahasiswa"),
+      params: t.Object({ id: t.Numeric() }),
     }
   );

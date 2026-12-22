@@ -79,3 +79,36 @@ export function ajukanBooking(pengguna: Pengguna, data: DataBooking): Hasil {
 
   return { ok: true, booking };
 }
+
+
+// Daftar booking milik satu pengguna, yang terbaru di atas
+export function daftarBookingSaya(penggunaId: number) {
+  return db
+    .query(
+      `SELECT b.id, b.tanggal, b.slot_mulai, b.slot_selesai, b.keperluan, b.status,
+              b.catatan_admin, b.dibuat_pada, l.nama AS lab
+       FROM bookings b JOIN labs l ON l.id = b.lab_id
+       WHERE b.user_id = ?
+       ORDER BY b.tanggal DESC, b.slot_mulai`
+    )
+    .all(penggunaId);
+}
+
+// Membatalkan booking milik sendiri. Slot langsung terlepas untuk orang lain.
+export function batalkanBooking(pengguna: Pengguna, id: number): Hasil {
+  // Booking milik orang lain diperlakukan seolah-olah tidak ada
+  const booking = db
+    .query("SELECT id, status FROM bookings WHERE id = ? AND user_id = ?")
+    .get(id, pengguna.id) as { id: number; status: string } | null;
+
+  if (!booking) return tolak(404, "Booking tidak ditemukan");
+
+  if (booking.status !== "menunggu" && booking.status !== "disetujui")
+    return tolak(409, `Booking berstatus "${booking.status}", tidak bisa dibatalkan`);
+
+  const hasil = db
+    .query("UPDATE bookings SET status = 'dibatalkan' WHERE id = ? RETURNING *")
+    .get(id);
+
+  return { ok: true, booking: hasil };
+}
