@@ -40,7 +40,14 @@ export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
   .delete(
     "/:id",
     ({ params, set, pengguna }) => {
-      const hasil = batalkanBooking(pengguna!, params.id);
+      // Nomor di alamat selalu datang sebagai teks, jadi diperiksa dan diubah jadi angka di sini
+      const id = Number(params.id);
+      if (!Number.isInteger(id) || id < 1) {
+        set.status = 422;
+        return { error: "Nomor booking harus berupa angka" };
+      }
+
+      const hasil = batalkanBooking(pengguna!, id);
 
       if (!hasil.ok) {
         set.status = hasil.status;
@@ -48,8 +55,5 @@ export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
       }
       return { pesan: "Booking dibatalkan", booking: hasil.booking };
     },
-    {
-      beforeHandle: wajibPeran("mahasiswa"),
-      params: t.Object({ id: t.Numeric() }),
-    }
+    { beforeHandle: wajibPeran("mahasiswa") }
   );
