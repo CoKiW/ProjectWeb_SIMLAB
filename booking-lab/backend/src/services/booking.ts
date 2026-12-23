@@ -3,6 +3,7 @@ import { HARI_TIDAK_TERSEDIA, MAKS_HARI_KE_DEPAN, MAKS_SLOT_PER_BOOKING } from "
 import { SLOTS } from "../config/slot";
 import { hariDariTanggal, hariIni, tambahHari, tanggalValid } from "../utils/tanggal";
 import type { Pengguna } from "./auth";
+import { tolak, type Hasil } from "./hasil";
 
 type DataBooking = {
   lab_id: number;
@@ -11,10 +12,6 @@ type DataBooking = {
   slot_selesai: number;
   keperluan: string;
 };
-
-type Hasil = { ok: true; booking: unknown } | { ok: false; status: number; error: string };
-
-const tolak = (status: number, error: string): Hasil => ({ ok: false, status, error });
 
 // Mengajukan booking. Semua pemeriksaan dilakukan berurutan;
 // kalau lolos semua, booking disimpan dengan status "menunggu" persetujuan laboran.
