@@ -9,6 +9,7 @@ import { bookingRoutes } from "./routes/bookings";
 import { barangRoutes } from "./routes/barang";
 import { peminjamanRoutes } from "./routes/peminjaman";
 import { adminPeminjamanRoutes } from "./routes/admin_peminjaman";
+import { adminJadwalRoutes } from "./routes/admin_jadwal";
 
 const app = new Elysia()
   .use(cors())
@@ -38,6 +39,7 @@ const app = new Elysia()
   .use(barangRoutes)
   .use(peminjamanRoutes)
   .use(adminPeminjamanRoutes)
+  .use(adminJadwalRoutes)
   .listen(3000);
 
 console.log(`Server jalan di http://localhost:${app.server?.port}`);

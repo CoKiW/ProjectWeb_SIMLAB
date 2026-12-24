@@ -27,6 +27,7 @@
     "tes:booking-saya": "bun tes/booking_saya.ts",
     "tes:persetujuan": "bun tes/persetujuan.ts",
     "tes:peminjaman": "bun tes/peminjaman.ts",
-    "tes:persetujuan-barang": "bun tes/persetujuan_barang.ts"
+    "tes:persetujuan-barang": "bun tes/persetujuan_barang.ts",
+    "tes:jadwal-admin": "bun tes/jadwal_admin.ts"
   }
 }
