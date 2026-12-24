@@ -48,10 +48,11 @@ function periksaTempat(d: DataKuliah, abaikanId = 0) {
   if (sudahAda) return tolak(409, `Slot itu sudah berisi kuliah ${sudahAda.mata_kuliah}`);
 
   const booking = bookingAktifDiSlot(d.lab_id, d.hari, d.slot);
-  if (booking.length)
+  const pertama = booking[0];
+  if (pertama)
     return tolak(
       409,
-      `Ada ${booking.length} booking aktif di slot ini pada tanggal mendatang (mulai ${booking[0].tanggal}), batalkan atau tolak dulu`
+      `Ada ${booking.length} booking aktif di slot ini pada tanggal mendatang (mulai ${pertama.tanggal}), batalkan atau tolak dulu`
     );
   return null;
 }
