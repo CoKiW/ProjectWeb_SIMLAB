@@ -1,0 +1,215 @@
+/* Warna diambil dari logo UNIDA Gontor */
+:root {
+  --utama: #1a6b94;
+  --utama-gelap: #14536f;
+  --aksen: #19adbd;
+  --latar: #f3f6f8;
+  --kartu: #ffffff;
+  --teks: #1c2a33;
+  --teks-redup: #5b6b76;
+  --garis: #d5dee4;
+  --bahaya: #b3261e;
+  --bahaya-latar: #fdecea;
+  --radius: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--teks);
+  background: var(--latar);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.5rem;
+}
+
+.memuat {
+  text-align: center;
+  margin-top: 4rem;
+  color: var(--teks-redup);
+}
+
+/* ---------- Komponen umum ---------- */
+.kartu {
+  background: var(--kartu);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+}
+
+.medan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 1rem;
+}
+
+.medan label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input[type="text"],
+input[type="password"] {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  font-size: 1rem;
+  width: 100%;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--bahaya);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--aksen) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.pesan-medan {
+  color: var(--bahaya);
+  font-size: 0.85rem;
+}
+
+.peringatan {
+  background: var(--bahaya-latar);
+  color: var(--bahaya);
+  border: 1px solid color-mix(in srgb, var(--bahaya) 35%, transparent);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+}
+
+.centang {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--teks-redup);
+  margin-bottom: 1.2rem;
+  cursor: pointer;
+}
+
+.tombol {
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--garis);
+  background: var(--kartu);
+  color: var(--teks);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.tombol:hover:not(:disabled) {
+  background: var(--latar);
+}
+
+.tombol.utama {
+  background: var(--utama);
+  border-color: var(--utama);
+  color: #fff;
+  font-weight: 600;
+}
+
+.tombol.utama:hover:not(:disabled) {
+  background: var(--utama-gelap);
+}
+
+.tombol.penuh {
+  width: 100%;
+  padding: 0.75rem;
+}
+
+.tombol:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Halaman login ---------- */
+.halaman-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--utama) 14%, var(--latar)), var(--latar));
+}
+
+.form-login {
+  width: 100%;
+  max-width: 400px;
+}
+
+.judul-login {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.judul-login h1 {
+  color: var(--utama);
+  letter-spacing: 0.08em;
+}
+
+.judul-login p {
+  margin: 0;
+  color: var(--teks-redup);
+  font-size: 0.9rem;
+}
+
+/* ---------- Kerangka setelah login ---------- */
+.bilah-atas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  background: var(--utama);
+  color: #fff;
+}
+
+.merek {
+  letter-spacing: 0.08em;
+  font-size: 1.15rem;
+}
+
+.info-pengguna {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.lencana {
+  background: color-mix(in srgb, #fff 22%, transparent);
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.bilah-atas .tombol {
+  background: transparent;
+  color: #fff;
+  border-color: color-mix(in srgb, #fff 55%, transparent);
+}
+
+.bilah-atas .tombol:hover:not(:disabled) {
+  background: color-mix(in srgb, #fff 15%, transparent);
+}
+
+.isi {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
