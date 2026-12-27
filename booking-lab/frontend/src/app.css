@@ -213,3 +213,242 @@ button:focus-visible {
   margin: 0 auto;
   padding: 1.5rem 1rem;
 }
+
+/* ---------- Navigasi ---------- */
+.bilah-atas nav {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1;
+  margin-left: 1rem;
+}
+
+.bilah-atas nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.bilah-atas nav a:hover {
+  background: color-mix(in srgb, #fff 15%, transparent);
+}
+
+.bilah-atas nav a.aktif {
+  background: color-mix(in srgb, #fff 24%, transparent);
+  font-weight: 600;
+}
+
+.sr-saja {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Jadwal ---------- */
+.kontrol-jadwal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.medan-baris {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.medan-baris label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+select {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: var(--kartu);
+  min-width: 14rem;
+}
+
+.pindah-pekan {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.rentang {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--teks-redup);
+}
+
+.gulir {
+  overflow-x: auto;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  background: var(--kartu);
+}
+
+.sedang-memuat {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.tabel-jadwal {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 920px;
+  table-layout: fixed;
+}
+
+.tabel-jadwal th,
+.tabel-jadwal td {
+  border-right: 1px solid var(--garis);
+  border-bottom: 1px solid var(--garis);
+  padding: 0.45rem 0.5rem;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 0.85rem;
+}
+
+.tabel-jadwal thead th {
+  background: #2d3a43;
+  color: #fff;
+  position: sticky;
+  top: 0;
+}
+
+.tabel-jadwal th small,
+.tabel-jadwal td small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.tabel-jadwal thead th.hari-ini {
+  background: var(--utama);
+}
+
+.tabel-jadwal thead th.hari-tutup {
+  background: #7b868d;
+}
+
+.tabel-jadwal .kolom-jam {
+  width: 7rem;
+  background: #eef2f5;
+  color: var(--teks);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.tabel-jadwal thead .kolom-jam {
+  background: #2d3a43;
+  color: #fff;
+  z-index: 2;
+}
+
+.sel {
+  height: 4.4rem;
+  line-height: 1.25;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.sel strong {
+  font-weight: 600;
+}
+
+.sel.lampau {
+  opacity: 0.6;
+}
+
+/* Warna kuliah mengikuti warna semester di tabel jadwal asli */
+.kuliah.sem4 {
+  background: #f8d0d0;
+  color: #6b1f1f;
+}
+.kuliah.sem6 {
+  background: #d6ebc3;
+  color: #2f4f16;
+}
+.kuliah.sem8 {
+  background: #c3e4f3;
+  color: #12425c;
+}
+.kuliah.maba {
+  background: #fbeaa6;
+  color: #5c4a07;
+}
+.kuliah.semlain {
+  background: #e6e9ec;
+  color: var(--teks);
+}
+
+.libur {
+  background: repeating-linear-gradient(135deg, #fff, #fff 6px, #f0f2f4 6px, #f0f2f4 12px);
+  color: var(--teks-redup);
+}
+.libur strong {
+  text-decoration: line-through;
+}
+
+.booking.menunggu {
+  background: #fff1c2;
+  color: #5c4500;
+}
+.booking.disetujui {
+  background: #c9ece7;
+  color: #0e4a44;
+}
+.booking.saya {
+  outline: 3px solid var(--utama);
+  outline-offset: -3px;
+}
+
+.kosong {
+  background: #fff;
+  color: #9aa6ae;
+}
+.kosong strong {
+  font-weight: 400;
+}
+
+.tutup {
+  background: repeating-linear-gradient(45deg, #dfe3e6, #dfe3e6 6px, #d2d8dc 6px, #d2d8dc 12px);
+  color: #6b777f;
+}
+
+.legenda {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--teks-redup);
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.contoh {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 4px;
+  border: 1px solid var(--garis);
+  display: inline-block;
+}

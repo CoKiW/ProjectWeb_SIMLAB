@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { rute } from "./lib/router.svelte";
   import { keluar, pulihkanSesi, sesi } from "./lib/sesi.svelte";
+  import Jadwal from "./pages/Jadwal.svelte";
   import Login from "./pages/Login.svelte";
 
   onMount(pulihkanSesi);
@@ -13,6 +15,11 @@
 {:else}
   <header class="bilah-atas">
     <strong class="merek">SIMLAB</strong>
+
+    <nav aria-label="Menu utama">
+      <a href="#/jadwal" class={[rute.path === "/jadwal" && "aktif"]}>Jadwal Lab</a>
+    </nav>
+
     <div class="info-pengguna">
       <span>{sesi.pengguna.nama}</span>
       <span class="lencana">{sesi.pengguna.peran}</span>
@@ -21,7 +28,11 @@
   </header>
 
   <main class="isi">
-    <h2>Halo, {sesi.pengguna.nama}</h2>
-    <p>Login berhasil. Halaman jadwal lab akan dibuat di langkah berikutnya.</p>
+    {#if rute.path === "/jadwal"}
+      <Jadwal />
+    {:else}
+      <h2>Halaman tidak ditemukan</h2>
+      <p><a href="#/jadwal">Kembali ke jadwal</a></p>
+    {/if}
   </main>
 {/if}
