@@ -13,6 +13,7 @@ import { adminJadwalRoutes } from "./routes/admin_jadwal";
 import { adminBarangRoutes } from "./routes/admin_barang";
 import { adminAkunRoutes } from "./routes/admin_akun";
 import { akunRoutes } from "./routes/akun";
+import { adminLabRoutes } from "./routes/admin_lab";
 
 const app = new Elysia()
   .use(cors())
@@ -43,6 +44,7 @@ const app = new Elysia()
   .use(peminjamanRoutes)
   .use(adminPeminjamanRoutes)
   .use(adminJadwalRoutes)
+  .use(adminLabRoutes)
   .use(adminBarangRoutes)
   .use(adminAkunRoutes)
   .use(akunRoutes)

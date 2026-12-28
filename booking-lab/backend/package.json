@@ -29,6 +29,7 @@
     "tes:peminjaman": "bun tes/peminjaman.ts",
     "tes:persetujuan-barang": "bun tes/persetujuan_barang.ts",
     "tes:jadwal-admin": "bun tes/jadwal_admin.ts",
-    "tes:akun-barang": "bun tes/akun_barang.ts"
+    "tes:akun-barang": "bun tes/akun_barang.ts",
+    "tes:lab-admin": "bun tes/lab_admin.ts"
   }
 }

@@ -1,48 +1,79 @@
 import { db } from "../connection";
 
 // Nama dosen disimpan di "kotak nama" supaya tidak mengetik berulang
-const FAISAL = "Faisal Reza Pradhana S.Kom., M.Kom.";
-const ZAINUDIN = "Zainudin Bey Fananie, M.Sc.";
 const DIHIN = "Dr. Dihin Muriyatmoko S.ST., M.T.";
-const NASHEH = "Moch. Nasheh Annafii, S.Kom., M.Kom.";
-const ALDY = "Aldy Pradhana, S.Si., M.Phil.";
-const WAHID = "Abdul Wahid, S.Fil.I., M.Ag.";
 const RIZFI = "Rizfi Syarif, M.Kom.";
-const AZIZ = "Aziz Musthafa S.Kom, M.T.";
 const EKO = "Eko Prasetio Widhi, M.Kom.";
+const AZIZ = "Aziz Musthafa S.Kom, M.T.";
+const NASHEH = "Moch. Nasheh Annafii, S.Kom., M.Kom.";
 const WAFZ = "Wahid Alfaridsi Achmad Zein, M.Kom.";
+const ALDY = "Aldy Pradhana, S.Si., M.Phil.";
+const WIDYA = "Widya Kurniawan M.Kom.";
+const WAHID = "Abdul Wahid, S.Fil.I., M.Ag.";
+const FAISAL = "Faisal Reza Pradhana S.Kom., M.Kom.";
 const TRIANA = "Assoc. Prof. Triana Harmini, M.Pd.";
+const ZAINUDIN = "Zainudin Bey Fananie, M.Sc.";
+const ODDY = "Assoc. Prof. Dr. Ir. Oddy Virgantara Putra, S.Kom., M.T., IPP.";
+
+// Hari: sesuai nomor di database (1 = Senin ... 7 = Minggu)
+const [SENIN, SELASA, RABU, KAMIS, JUMAT, SABTU, MINGGU] = [1, 2, 3, 4, 5, 6, 7];
 
 // [hari, slot, mata kuliah, kelas, dosen, semester]
-// hari: 1 Senin, 2 Selasa, 3 Rabu, 4 Kamis, 6 Sabtu, 7 Minggu
-const JADWAL = [
-  [6, 1, "Pemrograman Permainan", "A1", FAISAL, 6],
-  [7, 1, "Technopreneurship", "A1", ZAINUDIN, 6],
-  [1, 1, "Metodologi Penelitian", "A1", DIHIN, 6],
-  [2, 1, "Pemrograman Web Lanjut", "A1", NASHEH, 6],
-  [3, 1, "Islamisasi Ilmu Pengetahuan", "A1", ALDY, 4],
-  [4, 1, "Sejarah Peradaban Ilmu dalam Islam", "A3", WAHID, 4],
-  [6, 2, "Realitas Virtual dan Augmentasi", "A1", FAISAL, 6],
-  [7, 2, "Metodologi Penelitian", "A2", DIHIN, 6],
-  [1, 2, "Komputasi Awan", "A2", RIZFI, 4],
-  [2, 2, "Penambangan Data", "A1", AZIZ, 6],
-  [3, 2, "Proyek Informatika", "A1", EKO, 6],
-  [4, 2, "Interaksi Manusia dan Komputer", "A3", WAFZ, 4],
-  [6, 3, "Eksplorasi dan Visualisasi Data", "A1", TRIANA, 6],
-  [7, 3, "Technopreneurship", "A2", ZAINUDIN, 6],
-  [1, 3, "Komputasi Awan", "A3", RIZFI, 4],
-  [2, 3, "Pemrograman Perangkat Bergerak Lanjut", "A1", WAFZ, 6],
-  [3, 3, "Proyek Informatika", "A1", EKO, 6],
-  [4, 3, "Basis Data 2", "A3", AZIZ, 4],
-  [1, 4, "Jaringan Komputer", "A1,A2,A3", EKO, 4],
-  [2, 4, "Komputasi Awan", "A1", RIZFI, 4],
-  [3, 4, "Etika Profesi", "A2", EKO, 6],
-  [2, 5, "Pemrograman Web", "A1", WAFZ, 4],
-  [3, 5, "Etika Profesi", "A1", EKO, 6],
-  [1, 6, "KKN", "A1", AZIZ, 8],
-  [2, 6, "Magang", "A1", AZIZ, 8],
-  [3, 6, "Seminar Proposal", "A1", DIHIN, 8],
-  [4, 6, "Skripsi", "A1", DIHIN, 8],
+// Semester mengikuti warna di tabel jadwal: merah = 4, hijau = 6, biru = 8
+type Kuliah = [number, number, string, string, string, number];
+
+const LAB_121: Kuliah[] = [
+  [SABTU, 1, "Pemrograman Permainan", "A1", FAISAL, 6],
+  [SABTU, 2, "Realitas Virtual dan Augmentasi", "A1", FAISAL, 6],
+  [SABTU, 3, "Eksplorasi dan Visualisasi Data", "A1", TRIANA, 6],
+  [MINGGU, 1, "Technopreneurship", "A1", ZAINUDIN, 6],
+  [MINGGU, 2, "Metodologi Penelitian", "A2", DIHIN, 6],
+  [MINGGU, 3, "Technopreneurship", "A2", ZAINUDIN, 6],
+  [SENIN, 1, "Metodologi Penelitian", "A1", DIHIN, 6],
+  [SENIN, 2, "Pemodelan Optimasi", "A3", DIHIN, 4],
+  [SENIN, 3, "Komputasi Awan", "A3", RIZFI, 4],
+  [SENIN, 4, "Jaringan Komputer", "A1, A2, A3", EKO, 4],
+  [SENIN, 6, "KKN", "A1", AZIZ, 8],
+  [SELASA, 1, "Pemrograman Web Lanjut", "A1", NASHEH, 6],
+  [SELASA, 2, "Penambangan Data", "A1", AZIZ, 6],
+  [SELASA, 3, "Pemrograman Perangkat Bergerak Lanjut", "A1", WAFZ, 6],
+  [SELASA, 4, "Komputasi Awan", "A1", RIZFI, 4],
+  [SELASA, 5, "Pemrograman Web", "A1", WAFZ, 4],
+  [SELASA, 6, "Magang", "A1", AZIZ, 8],
+  [RABU, 1, "Islamisasi Ilmu Pengetahuan", "A1", ALDY, 6],
+  [RABU, 2, "Interaksi Manusia dan Komputer", "A1 & A2", WIDYA, 4],
+  [RABU, 3, "Proyek Informatika", "A1 & A2", EKO, 6],
+  [RABU, 4, "Etika Profesi", "A1 & A2", EKO, 6],
+  [RABU, 6, "Seminar Proposal", "A1", DIHIN, 8],
+  [KAMIS, 1, "Basis Data 2", "A1", AZIZ, 4],
+  [KAMIS, 2, "Interaksi Manusia dan Komputer", "A3", WAFZ, 4],
+  [KAMIS, 3, "Basis Data 2", "A3", AZIZ, 4],
+  [KAMIS, 6, "Skripsi", "A1", DIHIN, 8],
+];
+
+const LAB_329: Kuliah[] = [
+  [SELASA, 1, "Pembelajaran Mesin 1", "A1", ODDY, 4],
+  [SELASA, 2, "Pemodelan Optimasi", "A1", DIHIN, 4],
+  [KAMIS, 2, "Sejarah Peradaban Ilmu dalam Islam", "A1", WAHID, 4],
+];
+
+const LAB_404: Kuliah[] = [
+  [SENIN, 2, "Komputasi Awan", "A2", RIZFI, 4],
+  [SELASA, 1, "Pemodelan Optimasi", "A2", DIHIN, 4],
+  [SELASA, 2, "Pembelajaran Mesin 1", "A2", ODDY, 4],
+  [SELASA, 3, "Pembelajaran Mesin 1", "A3", ODDY, 4],
+  [RABU, 2, "Islamisasi Ilmu Pengetahuan", "A2", ALDY, 6],
+  [RABU, 3, "Sejarah Peradaban Ilmu dalam Islam", "A3", WAHID, 4],
+  [RABU, 4, "Pemrograman Web", "A2", WAFZ, 4],
+  [KAMIS, 2, "Basis Data 2", "A2", AZIZ, 4],
+  [KAMIS, 3, "Sejarah Peradaban Ilmu dalam Islam", "A2", WAHID, 4],
+];
+
+// Tiga laboratorium TI. Nama dan kapasitas bisa diubah laboran lewat aplikasi.
+const DAFTAR_LAB = [
+  { nama: "Lab TI Lantai 1 (121)", kapasitas: 40, lokasi: "Gedung TI Lantai 1", jadwal: LAB_121 },
+  { nama: "Lab TI Lantai 3 (329)", kapasitas: 40, lokasi: "Gedung TI Lantai 3", jadwal: LAB_329 },
+  { nama: "Lab TI Lantai 4 (404)", kapasitas: 40, lokasi: "Gedung TI Lantai 4", jadwal: LAB_404 },
 ];
 
 export default function seedLabJadwalBarang() {
@@ -52,26 +83,33 @@ export default function seedLabJadwalBarang() {
     return;
   }
 
-  db.transaction(() => {
-    const lab = db
-      .query("INSERT INTO labs (nama, kapasitas, lokasi) VALUES (?, ?, ?) RETURNING id")
-      .get("Lab TI Lantai 1 (121)", 40, "Gedung TI Lantai 1") as { id: number };
+  let totalKuliah = 0;
 
+  db.transaction(() => {
+    const tambahLab = db.query("INSERT INTO labs (nama, kapasitas, lokasi) VALUES (?, ?, ?) RETURNING id");
     const tambahJadwal = db.query(
       "INSERT INTO jadwal_kuliah (lab_id, hari, slot, mata_kuliah, kelas, dosen, semester) VALUES (?, ?, ?, ?, ?, ?, ?)"
     );
-    for (const baris of JADWAL) {
-      tambahJadwal.run(lab.id, ...baris);
+
+    let labPertama = 0;
+    for (const lab of DAFTAR_LAB) {
+      const baru = tambahLab.get(lab.nama, lab.kapasitas, lab.lokasi) as { id: number };
+      if (!labPertama) labPertama = baru.id;
+      for (const k of lab.jadwal) {
+        tambahJadwal.run(baru.id, ...k);
+        totalKuliah++;
+      }
     }
 
+    // Barang dicatat di lab pertama
     const tambahBarang = db.query(
       "INSERT INTO barang (lab_id, nama, kategori, stok_total) VALUES (?, ?, ?, ?)"
     );
-    tambahBarang.run(lab.id, "Monitor", "Perangkat", 10);
-    tambahBarang.run(lab.id, "Keyboard", "Perangkat", 15);
-    tambahBarang.run(lab.id, "Mouse", "Perangkat", 20);
-    tambahBarang.run(lab.id, "PC", "Komputer", 5);
+    tambahBarang.run(labPertama, "Monitor", "Perangkat", 10);
+    tambahBarang.run(labPertama, "Keyboard", "Perangkat", 15);
+    tambahBarang.run(labPertama, "Mouse", "Perangkat", 20);
+    tambahBarang.run(labPertama, "PC", "Komputer", 5);
   })();
 
-  console.log("Seeder lab, jadwal, dan barang selesai:", JADWAL.length, "jadwal kuliah");
+  console.log(`Seeder selesai: ${DAFTAR_LAB.length} lab, ${totalKuliah} jadwal kuliah, 4 barang`);
 }
