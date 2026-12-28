@@ -1,9 +1,17 @@
 <script lang="ts">
   import { hariIniWib, tanggalLengkap, tanggalPendek } from "../lib/tanggal";
-  import type { JadwalPekan, Pengguna } from "../lib/tipe";
+  import type { HariPekan, JadwalPekan, Pengguna } from "../lib/tipe";
   import SelJadwal from "./SelJadwal.svelte";
 
-  let { data, pengguna }: { data: JadwalPekan; pengguna: Pengguna } = $props();
+  let {
+    data,
+    pengguna,
+    onPilihSlot,
+  }: {
+    data: JadwalPekan;
+    pengguna: Pengguna;
+    onPilihSlot?: (hari: HariPekan, slot: number) => void;
+  } = $props();
 
   const hariIni = hariIniWib();
 </script>
@@ -32,7 +40,7 @@
             <small>{s.mulai} - {s.selesai}</small>
           </th>
           {#each data.hari as h (h.tanggal)}
-            <SelJadwal hari={h} slot={s.no} {pengguna} lampau={h.tanggal < hariIni} />
+            <SelJadwal hari={h} slot={s.no} {pengguna} lampau={h.tanggal < hariIni} onPilih={onPilihSlot} />
           {/each}
         </tr>
       {/each}

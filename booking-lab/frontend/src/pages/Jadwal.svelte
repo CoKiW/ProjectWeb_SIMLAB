@@ -3,7 +3,8 @@
   import { api, ApiError } from "../lib/api";
   import { sesi } from "../lib/sesi.svelte";
   import { hariIniWib, tambahHari, tanggalLengkap } from "../lib/tanggal";
-  import type { JadwalPekan, Lab } from "../lib/tipe";
+  import type { HariPekan, JadwalPekan, Lab } from "../lib/tipe";
+  import FormBooking from "./FormBooking.svelte";
   import JadwalTabel from "./JadwalTabel.svelte";
 
   let daftarLab = $state<Lab[]>([]);
@@ -12,6 +13,10 @@
   let data = $state<JadwalPekan | null>(null);
   let memuat = $state(true);
   let galat = $state("");
+  let versi = $state(0); // dinaikkan agar jadwal diambil ulang setelah booking berhasil
+
+  let pilihan = $state<{ hari: HariPekan; slot: number } | null>(null);
+  let pesanSukses = $state("");
 
   const pesanGalat = (e: unknown) => (e instanceof ApiError ? e.message : "Terjadi kesalahan yang tidak dikenal");
 
@@ -29,11 +34,11 @@
     }
   });
 
-  // Setiap kali lab atau tanggal berubah, ambil ulang jadwalnya.
-  // Tanda "batal" mencegah jawaban lama menimpa jawaban yang lebih baru kalau pengguna berpindah cepat.
+  // Setiap kali lab, tanggal, atau versi berubah, ambil ulang jadwalnya.
   $effect(() => {
     const lab = labId;
     const tgl = tanggal;
+    void versi;
     if (lab === null) return;
 
     let batal = false;
@@ -56,7 +61,21 @@
     };
   });
 
-  const geser = (hari: number) => (tanggal = tambahHari(tanggal, hari));
+  const geser = (hari: number) => {
+    pesanSukses = "";
+    tanggal = tambahHari(tanggal, hari);
+  };
+
+  const bukaForm = (hari: HariPekan, slot: number) => {
+    pesanSukses = "";
+    pilihan = { hari, slot };
+  };
+
+  const setelahBooking = (pesan: string) => {
+    pilihan = null;
+    pesanSukses = pesan;
+    versi += 1;
+  };
 </script>
 
 <section>
@@ -65,7 +84,12 @@
   <div class="kontrol-jadwal">
     <div class="medan-baris">
       <label for="lab">Laboratorium</label>
-      <select id="lab" bind:value={labId} disabled={daftarLab.length < 2}>
+      <select
+        id="lab"
+        bind:value={labId}
+        disabled={daftarLab.length < 2}
+        onchange={() => (pesanSukses = "")}
+      >
         {#each daftarLab as lab (lab.id)}
           <option value={lab.id}>{lab.nama}</option>
         {/each}
@@ -74,7 +98,15 @@
 
     <div class="pindah-pekan">
       <button class="tombol" onclick={() => geser(-7)}>&larr; Pekan lalu</button>
-      <button class="tombol" onclick={() => (tanggal = hariIniWib())}>Pekan ini</button>
+      <button
+        class="tombol"
+        onclick={() => {
+          pesanSukses = "";
+          tanggal = hariIniWib();
+        }}
+      >
+        Pekan ini
+      </button>
       <button class="tombol" onclick={() => geser(7)}>Pekan depan &rarr;</button>
     </div>
   </div>
@@ -85,13 +117,26 @@
     </p>
   {/if}
 
+  {#if sesi.pengguna?.peran === "mahasiswa"}
+    <p class="petunjuk">Klik kotak <strong>Kosong</strong> atau kuliah <strong>Libur</strong> (hari ini ke depan) untuk mengajukan booking.</p>
+  {/if}
+
+  {#if pesanSukses}
+    <div class="sukses" role="status">
+      <span>{pesanSukses}</span>
+      <button type="button" class="tombol-tutup" aria-label="Tutup pesan" onclick={() => (pesanSukses = "")}>
+        &times;
+      </button>
+    </div>
+  {/if}
+
   {#if galat}
     <div class="peringatan" role="alert">{galat}</div>
   {/if}
 
   {#if data && sesi.pengguna}
     <div class={[memuat && "sedang-memuat"]}>
-      <JadwalTabel {data} pengguna={sesi.pengguna} />
+      <JadwalTabel {data} pengguna={sesi.pengguna} onPilihSlot={bukaForm} />
     </div>
   {:else if memuat}
     <p class="memuat">Memuat jadwal...</p>
@@ -108,3 +153,15 @@
     <li><span class="contoh kosong"></span> Kosong</li>
   </ul>
 </section>
+
+{#if pilihan && data && labId !== null}
+  <FormBooking
+    {labId}
+    namaLab={data.lab.nama}
+    hari={pilihan.hari}
+    slots={data.slots}
+    slotAwal={pilihan.slot}
+    onTutup={() => (pilihan = null)}
+    onBerhasil={setelahBooking}
+  />
+{/if}
