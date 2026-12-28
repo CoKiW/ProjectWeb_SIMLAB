@@ -618,3 +618,155 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Halaman daftar & riwayat ---------- */
+a.tombol {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.tombol.kecil {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.tombol.bahaya {
+  color: var(--bahaya);
+  border-color: color-mix(in srgb, var(--bahaya) 45%, transparent);
+}
+
+.tombol.bahaya:hover:not(:disabled) {
+  background: var(--bahaya-latar);
+}
+
+.tombol.bahaya-isi {
+  background: var(--bahaya);
+  border-color: var(--bahaya);
+  color: #fff;
+  font-weight: 600;
+}
+
+.tombol.bahaya-isi:hover:not(:disabled) {
+  background: #8f1d17;
+}
+
+.kepala-halaman {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.kepala-halaman h2 {
+  margin: 0;
+}
+
+.filter-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.daftar-kartu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.kartu-item {
+  padding: 1.1rem 1.25rem;
+}
+
+.kepala-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.judul-item {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.meta-item {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: var(--teks-redup);
+}
+
+.isi-item {
+  margin: 0.4rem 0 0;
+  font-size: 0.94rem;
+}
+
+.lencana-status {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.lencana-status.menunggu {
+  background: #fff1c2;
+  color: #5c4500;
+}
+
+.lencana-status.disetujui,
+.lencana-status.dikembalikan {
+  background: #c9ece7;
+  color: #0e4a44;
+}
+
+.lencana-status.dipinjam {
+  background: #d6e8f8;
+  color: #12425c;
+}
+
+.lencana-status.ditolak {
+  background: var(--bahaya-latar);
+  color: var(--bahaya);
+}
+
+.lencana-status.dibatalkan {
+  background: #e6e9ec;
+  color: var(--teks-redup);
+}
+
+.catatan-tolak {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bahaya-latar);
+  color: var(--bahaya);
+  font-size: 0.88rem;
+}
+
+.aksi-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.kosong-kotak {
+  text-align: center;
+  padding: 2rem 1.25rem;
+  color: var(--teks-redup);
+}
+
+.kosong-kotak p {
+  margin: 0 0 1rem;
+}
+
+.teks-konfirmasi {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  color: var(--teks-redup);
+}

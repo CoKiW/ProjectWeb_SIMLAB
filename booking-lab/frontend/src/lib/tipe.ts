@@ -51,3 +51,18 @@ export type JadwalPekan = {
   akhir_pekan: string;
   hari: HariPekan[];
 };
+
+// ---------- Booking Saya ----------
+export type StatusBooking = "menunggu" | "disetujui" | "ditolak" | "dibatalkan";
+
+export type BookingSaya = {
+  id: number;
+  tanggal: string;
+  slot_mulai: number;
+  slot_selesai: number;
+  keperluan: string;
+  status: StatusBooking;
+  catatan_admin: string | null;
+  dibuat_pada: string;
+  lab: string;
+};
