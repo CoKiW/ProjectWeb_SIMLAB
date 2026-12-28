@@ -66,3 +66,26 @@ export type BookingSaya = {
   dibuat_pada: string;
   lab: string;
 };
+
+// ---------- Barang & Peminjaman ----------
+export type Barang = {
+  id: number;
+  nama: string;
+  kategori: string | null;
+  stok_total: number;
+  stok_tersedia: number;
+};
+
+export type StatusPeminjaman = "menunggu" | "dipinjam" | "ditolak" | "dikembalikan" | "dibatalkan";
+
+export type PeminjamanSaya = {
+  id: number;
+  barang: string;
+  jumlah: number;
+  tanggal_pinjam: string;
+  tanggal_kembali_rencana: string;
+  tanggal_kembali_aktual: string | null;
+  status: StatusPeminjaman;
+  catatan_admin: string | null;
+  terlambat: boolean;
+};

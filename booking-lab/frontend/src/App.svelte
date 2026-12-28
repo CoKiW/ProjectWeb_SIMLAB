@@ -2,9 +2,11 @@
   import { onMount } from "svelte";
   import { rute } from "./lib/router.svelte";
   import { keluar, pulihkanSesi, sesi } from "./lib/sesi.svelte";
+  import Barang from "./pages/Barang.svelte";
   import BookingSaya from "./pages/BookingSaya.svelte";
   import Jadwal from "./pages/Jadwal.svelte";
   import Login from "./pages/Login.svelte";
+  import PeminjamanSaya from "./pages/PeminjamanSaya.svelte";
 
   onMount(pulihkanSesi);
 </script>
@@ -21,6 +23,8 @@
       <a href="#/jadwal" class={[rute.path === "/jadwal" && "aktif"]}>Jadwal Lab</a>
       {#if sesi.pengguna.peran === "mahasiswa"}
         <a href="#/booking-saya" class={[rute.path === "/booking-saya" && "aktif"]}>Booking Saya</a>
+        <a href="#/barang" class={[rute.path === "/barang" && "aktif"]}>Barang</a>
+        <a href="#/peminjaman-saya" class={[rute.path === "/peminjaman-saya" && "aktif"]}>Peminjaman Saya</a>
       {/if}
     </nav>
 
@@ -37,6 +41,20 @@
     {:else if rute.path === "/booking-saya"}
       {#if sesi.pengguna.peran === "mahasiswa"}
         <BookingSaya />
+      {:else}
+        <h2>Halaman khusus mahasiswa</h2>
+        <p><a href="#/jadwal">Kembali ke jadwal</a></p>
+      {/if}
+    {:else if rute.path === "/barang"}
+      {#if sesi.pengguna.peran === "mahasiswa"}
+        <Barang />
+      {:else}
+        <h2>Halaman khusus mahasiswa</h2>
+        <p><a href="#/jadwal">Kembali ke jadwal</a></p>
+      {/if}
+    {:else if rute.path === "/peminjaman-saya"}
+      {#if sesi.pengguna.peran === "mahasiswa"}
+        <PeminjamanSaya />
       {:else}
         <h2>Halaman khusus mahasiswa</h2>
         <p><a href="#/jadwal">Kembali ke jadwal</a></p>

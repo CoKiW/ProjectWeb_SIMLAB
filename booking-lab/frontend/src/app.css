@@ -770,3 +770,70 @@ a.tombol {
   font-size: 0.92rem;
   color: var(--teks-redup);
 }
+
+/* ---------- Barang & Peminjaman ---------- */
+input[type="number"],
+input[type="date"] {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  width: 100%;
+  background: var(--kartu);
+}
+
+.tautan-sukses {
+  color: inherit;
+  font-weight: 600;
+}
+
+.grid-barang {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.9rem;
+}
+
+.kartu-barang {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem;
+}
+
+.lencana-kategori {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--latar);
+  border: 1px solid var(--garis);
+  font-size: 0.78rem;
+  color: var(--teks-redup);
+}
+
+.stok-info {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  color: var(--teks-redup);
+}
+
+.stok-info strong {
+  color: var(--utama);
+  font-size: 1.05rem;
+}
+
+.stok-info.habis strong {
+  color: var(--bahaya);
+}
+
+.grup-lencana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lencana-status.terlambat {
+  background: var(--bahaya);
+  color: #fff;
+}
