@@ -13,7 +13,7 @@ const bentukKuliah = t.Object({
   mata_kuliah: t.String(),
   kelas: t.Optional(t.String()),
   dosen: t.Optional(t.String()),
-  semester: t.Optional(t.Integer()),
+  semester: t.Optional(t.Union([t.Number(), t.Null()])),
 });
 
 function jawab(hasil: HasilData, set: any, pesan: string, kodeBerhasil = 200) {

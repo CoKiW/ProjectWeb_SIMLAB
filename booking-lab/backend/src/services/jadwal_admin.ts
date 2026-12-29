@@ -11,7 +11,7 @@ export type DataKuliah = {
   mata_kuliah: string;
   kelas?: string;
   dosen?: string;
-  semester?: number;
+  semester?: number | null;
 };
 
 // Memeriksa isian kuliah. Mengembalikan pesan kesalahan, atau null kalau isiannya benar.
@@ -22,7 +22,12 @@ function periksaIsian(d: DataKuliah) {
   if (d.mata_kuliah.trim().length > 100) return tolak(400, "Nama mata kuliah maksimal 100 karakter");
   if ((d.kelas ?? "").length > 30) return tolak(400, "Kelas maksimal 30 karakter");
   if ((d.dosen ?? "").length > 100) return tolak(400, "Nama dosen maksimal 100 karakter");
-  if (d.semester !== undefined && (d.semester < 1 || d.semester > 14)) return tolak(400, "Semester harus 1 sampai 14");
+  if (
+    d.semester !== undefined &&
+    d.semester !== null &&
+    (!Number.isInteger(d.semester) || d.semester < 1 || d.semester > 14)
+  )
+    return tolak(400, "Semester harus bilangan bulat 1 sampai 14");
   if (!db.query("SELECT 1 FROM labs WHERE id = ?").get(d.lab_id)) return tolak(404, "Lab tidak ditemukan");
   return null;
 }
