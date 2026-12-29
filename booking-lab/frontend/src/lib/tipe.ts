@@ -89,3 +89,32 @@ export type PeminjamanSaya = {
   catatan_admin: string | null;
   terlambat: boolean;
 };
+
+// ---------- Admin Persetujuan ----------
+export type BookingAdmin = {
+  id: number;
+  tanggal: string;
+  slot_mulai: number;
+  slot_selesai: number;
+  keperluan: string;
+  status: StatusBooking;
+  catatan_admin: string | null;
+  dibuat_pada: string;
+  lab: string;
+  pemohon: string;
+  nim: string;
+};
+
+export type PeminjamanAdmin = {
+  id: number;
+  barang: string;
+  jumlah: number;
+  tanggal_pinjam: string;
+  tanggal_kembali_rencana: string;
+  tanggal_kembali_aktual: string | null;
+  status: StatusPeminjaman;
+  catatan_admin: string | null;
+  pemohon: string;
+  nim: string;
+  terlambat: boolean;
+};

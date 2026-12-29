@@ -837,3 +837,48 @@ input[type="date"] {
   background: var(--bahaya);
   color: #fff;
 }
+
+/* ---------- Tab halaman & form sempit ---------- */
+.tab-halaman {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 2px solid var(--garis);
+  margin-bottom: 1rem;
+}
+
+.tab-tombol {
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--teks-redup);
+  cursor: pointer;
+}
+
+.tab-tombol:hover {
+  color: var(--utama);
+}
+
+.tab-tombol.aktif {
+  color: var(--utama);
+  border-bottom-color: var(--utama);
+}
+
+.form-sempit {
+  max-width: 460px;
+}
+
+.bilah-atas nav {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .bilah-atas nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}

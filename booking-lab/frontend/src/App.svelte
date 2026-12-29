@@ -7,6 +7,8 @@
   import Jadwal from "./pages/Jadwal.svelte";
   import Login from "./pages/Login.svelte";
   import PeminjamanSaya from "./pages/PeminjamanSaya.svelte";
+  import Persetujuan from "./pages/Persetujuan.svelte";
+  import UbahPassword from "./pages/UbahPassword.svelte";
 
   onMount(pulihkanSesi);
 </script>
@@ -25,7 +27,10 @@
         <a href="#/booking-saya" class={[rute.path === "/booking-saya" && "aktif"]}>Booking Saya</a>
         <a href="#/barang" class={[rute.path === "/barang" && "aktif"]}>Barang</a>
         <a href="#/peminjaman-saya" class={[rute.path === "/peminjaman-saya" && "aktif"]}>Peminjaman Saya</a>
+      {:else}
+        <a href="#/persetujuan" class={[rute.path === "/persetujuan" && "aktif"]}>Persetujuan</a>
       {/if}
+      <a href="#/password" class={[rute.path === "/password" && "aktif"]}>Password</a>
     </nav>
 
     <div class="info-pengguna">
@@ -59,6 +64,15 @@
         <h2>Halaman khusus mahasiswa</h2>
         <p><a href="#/jadwal">Kembali ke jadwal</a></p>
       {/if}
+    {:else if rute.path === "/persetujuan"}
+      {#if sesi.pengguna.peran === "laboran"}
+        <Persetujuan />
+      {:else}
+        <h2>Halaman khusus laboran</h2>
+        <p><a href="#/jadwal">Kembali ke jadwal</a></p>
+      {/if}
+    {:else if rute.path === "/password"}
+      <UbahPassword />
     {:else}
       <h2>Halaman tidak ditemukan</h2>
       <p><a href="#/jadwal">Kembali ke jadwal</a></p>
