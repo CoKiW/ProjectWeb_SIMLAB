@@ -1,6 +1,14 @@
 import { Elysia, t } from "elysia";
 import { authPlugin, wajibPeran } from "../middleware/auth";
-import { aturAktif, daftarAkun, resetPassword, tambahAkun, ubahNamaAkun } from "../services/akun";
+import {
+  aturAktif,
+  daftarAkun,
+  resetPassword,
+  setujuiAkun,
+  tambahAkun,
+  tolakAkun,
+  ubahNamaAkun,
+} from "../services/akun";
 import { keId } from "../utils/angka";
 import { jawabData, nomorSalah } from "../utils/jawab";
 
@@ -12,7 +20,7 @@ export const adminAkunRoutes = new Elysia({ prefix: "/api/admin/akun" })
   // Daftar akun, bisa dicari: ?cari=asep
   .get("/", ({ query }) => daftarAkun(query.cari), { beforeHandle: hanyaLaboran })
 
-  // Tambah akun mahasiswa
+  // Tambah akun mahasiswa (langsung aktif)
   .post(
     "/",
     async ({ body, set }) => jawabData(await tambahAkun(body), set, "Akun ditambahkan", 201),
@@ -42,6 +50,28 @@ export const adminAkunRoutes = new Elysia({ prefix: "/api/admin/akun" })
       return jawabData(await resetPassword(id, body.password_baru), set, "Password direset");
     },
     { beforeHandle: hanyaLaboran, body: t.Object({ password_baru: t.String() }) }
+  )
+
+  // Setujui pengajuan akun baru
+  .put(
+    "/:id/setujui",
+    ({ params, set }) => {
+      const id = keId(params.id);
+      if (!id) return nomorSalah(set);
+      return jawabData(setujuiAkun(id), set, "Pengajuan akun disetujui");
+    },
+    { beforeHandle: hanyaLaboran }
+  )
+
+  // Tolak dan hapus pengajuan akun baru
+  .delete(
+    "/:id/tolak",
+    ({ params, set }) => {
+      const id = keId(params.id);
+      if (!id) return nomorSalah(set);
+      return jawabData(tolakAkun(id), set, "Pengajuan akun ditolak dan dihapus");
+    },
+    { beforeHandle: hanyaLaboran }
   )
 
   // Aktifkan atau nonaktifkan akun

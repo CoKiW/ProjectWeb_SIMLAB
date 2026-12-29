@@ -2,9 +2,10 @@ import { db } from "./connection";
 import tabelAwal from "./migrations/001_tabel_awal";
 import tabelUsers from "./migrations/002_tabel_users";
 import bookingPakaiUser from "./migrations/003_booking_pakai_user";
+import statusDaftarAkun from "./migrations/004_status_daftar_akun";
 
 // Daftar migrasi, dijalankan berurutan. Migrasi baru tinggal ditambahkan di sini.
-const daftarMigrasi = [tabelAwal, tabelUsers, bookingPakaiUser];
+const daftarMigrasi = [tabelAwal, tabelUsers, bookingPakaiUser, statusDaftarAkun];
 
 // Tabel pencatat: migrasi mana saja yang sudah pernah dijalankan
 db.exec(`

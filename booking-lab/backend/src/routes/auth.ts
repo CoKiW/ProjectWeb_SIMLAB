@@ -1,6 +1,8 @@
 import { Elysia, t } from "elysia";
 import { authPlugin, wajibLogin } from "../middleware/auth";
+import { daftarMandiri } from "../services/akun";
 import { cekLogin } from "../services/auth";
+import { jawabData } from "../utils/jawab";
 
 export const authRoutes = new Elysia({ prefix: "/api/auth" })
   .use(authPlugin)
@@ -9,13 +11,14 @@ export const authRoutes = new Elysia({ prefix: "/api/auth" })
   .post(
     "/login",
     async ({ body, jwt, set }) => {
-      const user = await cekLogin(body.username, body.password);
+      const hasil = await cekLogin(body.username, body.password);
 
-      if (!user) {
-        set.status = 401;
-        return { error: "Username atau password salah" };
+      if (!hasil.ok) {
+        set.status = hasil.status;
+        return { error: hasil.error };
       }
 
+      const user = hasil.pengguna;
       const token = await jwt.sign({
         id: user.id,
         username: user.username,
@@ -26,6 +29,19 @@ export const authRoutes = new Elysia({ prefix: "/api/auth" })
       return { token, pengguna: user };
     },
     { body: t.Object({ username: t.String(), password: t.String() }) }
+  )
+
+  // Pendaftaran mandiri mahasiswa (menunggu konfirmasi laboran)
+  .post(
+    "/daftar",
+    async ({ body, set }) =>
+      jawabData(
+        await daftarMandiri(body),
+        set,
+        "Pengajuan akun berhasil dikirim. Silakan tunggu konfirmasi laboran.",
+        201
+      ),
+    { body: t.Object({ username: t.String(), nama: t.String(), password: t.String() }) }
   )
 
   // Siapa saya? Hanya untuk yang sudah login
