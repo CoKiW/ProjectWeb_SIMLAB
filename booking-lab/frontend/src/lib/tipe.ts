@@ -21,6 +21,7 @@ export type KuliahPekan = {
   dosen: string;
   semester: number | null;
   libur: boolean;
+  libur_id: number | null;
   keterangan_libur: string | null;
 };
 

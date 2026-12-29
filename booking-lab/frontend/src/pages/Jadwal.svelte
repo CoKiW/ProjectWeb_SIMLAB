@@ -5,6 +5,7 @@
   import { hariIniWib, tambahHari, tanggalLengkap } from "../lib/tanggal";
   import type { HariPekan, JadwalPekan, Lab } from "../lib/tipe";
   import FormBooking from "./FormBooking.svelte";
+  import FormJadwalAdmin from "./FormJadwalAdmin.svelte";
   import JadwalTabel from "./JadwalTabel.svelte";
 
   let daftarLab = $state<Lab[]>([]);
@@ -13,7 +14,7 @@
   let data = $state<JadwalPekan | null>(null);
   let memuat = $state(true);
   let galat = $state("");
-  let versi = $state(0); // dinaikkan agar jadwal diambil ulang setelah booking berhasil
+  let versi = $state(0); // dinaikkan agar jadwal diambil ulang setelah perubahan berhasil
 
   let pilihan = $state<{ hari: HariPekan; slot: number } | null>(null);
   let pesanSukses = $state("");
@@ -71,7 +72,7 @@
     pilihan = { hari, slot };
   };
 
-  const setelahBooking = (pesan: string) => {
+  const setelahAksi = (pesan: string) => {
     pilihan = null;
     pesanSukses = pesan;
     versi += 1;
@@ -118,7 +119,13 @@
   {/if}
 
   {#if sesi.pengguna?.peran === "mahasiswa"}
-    <p class="petunjuk">Klik kotak <strong>Kosong</strong> atau kuliah <strong>Libur</strong> (hari ini ke depan) untuk mengajukan booking.</p>
+    <p class="petunjuk">
+      Klik kotak <strong>Kosong</strong> atau kuliah <strong>Libur</strong> (hari ini ke depan) untuk mengajukan booking.
+    </p>
+  {:else if sesi.pengguna?.peran === "laboran"}
+    <p class="petunjuk">
+      Klik kotak mana saja (selain hari tutup) untuk menambah, mengubah, menghapus jadwal kuliah, atau menandai libur.
+    </p>
   {/if}
 
   {#if pesanSukses}
@@ -154,14 +161,26 @@
   </ul>
 </section>
 
-{#if pilihan && data && labId !== null}
-  <FormBooking
-    {labId}
-    namaLab={data.lab.nama}
-    hari={pilihan.hari}
-    slots={data.slots}
-    slotAwal={pilihan.slot}
-    onTutup={() => (pilihan = null)}
-    onBerhasil={setelahBooking}
-  />
+{#if pilihan && data && labId !== null && sesi.pengguna}
+  {#if sesi.pengguna.peran === "mahasiswa"}
+    <FormBooking
+      {labId}
+      namaLab={data.lab.nama}
+      hari={pilihan.hari}
+      slots={data.slots}
+      slotAwal={pilihan.slot}
+      onTutup={() => (pilihan = null)}
+      onBerhasil={setelahAksi}
+    />
+  {:else}
+    <FormJadwalAdmin
+      {daftarLab}
+      {labId}
+      hari={pilihan.hari}
+      slots={data.slots}
+      slotAwal={pilihan.slot}
+      onTutup={() => (pilihan = null)}
+      onBerhasil={setelahAksi}
+    />
+  {/if}
 {/if}

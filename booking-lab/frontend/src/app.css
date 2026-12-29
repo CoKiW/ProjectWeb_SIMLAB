@@ -882,3 +882,62 @@ input[type="date"] {
     margin-left: 0;
   }
 }
+
+/* ---------- Kelola Jadwal Admin ---------- */
+.modal {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-lebar {
+  max-width: 540px;
+}
+
+.kotak-libur {
+  margin-bottom: 1.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--garis);
+  background: var(--latar);
+}
+
+.subjudul-modal {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  color: var(--utama);
+}
+
+.grid-dua {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.grid-tiga {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.aksi-modal-pisah {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.aksi-modal-kanan,
+.grup-konfirmasi-hapus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 520px) {
+  .grid-dua,
+  .grid-tiga {
+    grid-template-columns: 1fr;
+  }
+}
