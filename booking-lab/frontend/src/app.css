@@ -1045,3 +1045,10 @@ input[type="date"] {
   font-size: 0.9rem;
   cursor: pointer;
 }
+
+/* ---------- Polish Lencana Tabel & Pesan Akses ---------- */
+.tabel-data .lencana:not(.lencana-aktif):not(.lencana-nonaktif) {
+  background: #e2e8f0;
+  color: #334155;
+  text-transform: capitalize;
+}
