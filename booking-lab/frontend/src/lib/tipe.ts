@@ -127,4 +127,5 @@ export type AkunAdmin = {
   nama: string;
   peran: Peran;
   aktif: number | boolean;
+  menunggu_konfirmasi: number | boolean;
 };

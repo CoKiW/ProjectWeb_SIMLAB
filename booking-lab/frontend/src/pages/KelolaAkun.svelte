@@ -2,6 +2,7 @@
   import { api, ApiError } from "../lib/api";
   import type { AkunAdmin } from "../lib/tipe";
 
+  type StatusFilter = "semua" | "menunggu" | "aktif" | "nonaktif";
   type ModalAkun =
     | { jenis: "tambah" }
     | { jenis: "ubah"; akun: AkunAdmin }
@@ -13,9 +14,10 @@
   let galat = $state("");
   let pesanSukses = $state("");
 
-  // Pencarian
+  // Pencarian & filter status
   let cariInput = $state("");
   let cariAktif = $state("");
+  let filterStatus = $state<StatusFilter>("semua");
 
   // Modal & isian
   let modal = $state<ModalAkun | null>(null);
@@ -27,11 +29,21 @@
   let galatForm = $state("");
   let mengirim = $state(false);
 
-  // Loading tombol aktif/nonaktif per baris
-  let prosesAktifId = $state<number | null>(null);
+  // Loading & konfirmasi aksi per baris
+  let prosesId = $state<number | null>(null);
+  let konfirmasiTolakId = $state<number | null>(null);
 
   const pesanGalat = (e: unknown) => (e instanceof ApiError ? e.message : "Terjadi kesalahan yang tidak dikenal.");
-  const isAktif = (a: AkunAdmin) => Boolean(a.aktif);
+  const statusAkun = (a: AkunAdmin): "menunggu" | "aktif" | "nonaktif" => {
+    if (Boolean(a.menunggu_konfirmasi)) return "menunggu";
+    if (Boolean(a.aktif)) return "aktif";
+    return "nonaktif";
+  };
+
+  const jumlahMenunggu = $derived(daftar.filter((a) => statusAkun(a) === "menunggu").length);
+  const daftarTampil = $derived(
+    filterStatus === "semua" ? daftar : daftar.filter((a) => statusAkun(a) === filterStatus),
+  );
 
   $effect(() => {
     const kata = cariAktif;
@@ -60,12 +72,15 @@
   function jalankanCari(e: SubmitEvent) {
     e.preventDefault();
     pesanSukses = "";
+    konfirmasiTolakId = null;
     cariAktif = cariInput.trim();
   }
 
   function resetCari() {
     cariInput = "";
     cariAktif = "";
+    filterStatus = "semua";
+    konfirmasiTolakId = null;
     pesanSukses = "";
   }
 
@@ -73,6 +88,7 @@
     pesanSukses = "";
     galat = "";
     galatForm = "";
+    konfirmasiTolakId = null;
     username = "";
     nama = "";
     passwordBaru = "";
@@ -85,6 +101,7 @@
     pesanSukses = "";
     galat = "";
     galatForm = "";
+    konfirmasiTolakId = null;
     nama = akun.nama;
     modal = { jenis: "ubah", akun };
   }
@@ -93,6 +110,7 @@
     pesanSukses = "";
     galat = "";
     galatForm = "";
+    konfirmasiTolakId = null;
     passwordBaru = "";
     konfirmasiPassword = "";
     tampilPassword = false;
@@ -205,12 +223,50 @@
     }
   }
 
+  async function setujui(akun: AkunAdmin) {
+    galat = "";
+    pesanSukses = "";
+    konfirmasiTolakId = null;
+    prosesId = akun.id;
+    try {
+      const hasil = await api<{ pesan: string }>(`/api/admin/akun/${akun.id}/setujui`, {
+        method: "PUT",
+      });
+      pesanSukses = `${hasil.pesan}: ${akun.nama} (${akun.username}).`;
+      versi += 1;
+    } catch (err) {
+      galat = pesanGalat(err);
+    } finally {
+      prosesId = null;
+    }
+  }
+
+  async function tolak(akun: AkunAdmin) {
+    galat = "";
+    pesanSukses = "";
+    prosesId = akun.id;
+    try {
+      const hasil = await api<{ pesan: string }>(`/api/admin/akun/${akun.id}/tolak`, {
+        method: "DELETE",
+      });
+      konfirmasiTolakId = null;
+      pesanSukses = `${hasil.pesan}: ${akun.nama} (${akun.username}).`;
+      versi += 1;
+    } catch (err) {
+      galat = pesanGalat(err);
+      konfirmasiTolakId = null;
+    } finally {
+      prosesId = null;
+    }
+  }
+
   async function ubahStatusAktif(akun: AkunAdmin) {
     galat = "";
     pesanSukses = "";
-    prosesAktifId = akun.id;
+    konfirmasiTolakId = null;
+    prosesId = akun.id;
     try {
-      const targetAktif = !isAktif(akun);
+      const targetAktif = statusAkun(akun) !== "aktif";
       const hasil = await api<{ pesan: string }>(`/api/admin/akun/${akun.id}/aktif`, {
         method: "PUT",
         body: { aktif: targetAktif },
@@ -220,7 +276,7 @@
     } catch (err) {
       galat = pesanGalat(err);
     } finally {
-      prosesAktifId = null;
+      prosesId = null;
     }
   }
 </script>
@@ -240,12 +296,46 @@
       bind:value={cariInput}
     />
     <button type="submit" class="tombol">Cari</button>
-    {#if cariAktif}
+    {#if cariAktif || filterStatus !== "semua"}
       <button type="button" class="tombol" onclick={resetCari}>Reset</button>
     {/if}
   </form>
 
   <button type="button" class="tombol utama" onclick={bukaTambah}>+ Tambah Mahasiswa</button>
+</div>
+
+<div class="filter-status" role="group" aria-label="Filter status akun">
+  <button
+    type="button"
+    class={["tombol kecil", filterStatus === "semua" && "utama"]}
+    onclick={() => (filterStatus = "semua")}
+  >
+    Semua
+  </button>
+  <button
+    type="button"
+    class={["tombol kecil", filterStatus === "menunggu" && "utama"]}
+    onclick={() => (filterStatus = "menunggu")}
+  >
+    Menunggu
+    {#if jumlahMenunggu > 0}
+      <span class="badge-hitung">{jumlahMenunggu}</span>
+    {/if}
+  </button>
+  <button
+    type="button"
+    class={["tombol kecil", filterStatus === "aktif" && "utama"]}
+    onclick={() => (filterStatus = "aktif")}
+  >
+    Aktif
+  </button>
+  <button
+    type="button"
+    class={["tombol kecil", filterStatus === "nonaktif" && "utama"]}
+    onclick={() => (filterStatus = "nonaktif")}
+  >
+    Nonaktif
+  </button>
 </div>
 
 {#if pesanSukses}
@@ -263,9 +353,15 @@
 
 {#if memuat && daftar.length === 0}
   <p class="memuat">Memuat daftar akun...</p>
-{:else if daftar.length === 0}
+{:else if daftarTampil.length === 0}
   <p class="kosong-daftar">
-    {cariAktif ? `Tidak ada akun yang cocok dengan "${cariAktif}".` : "Belum ada data akun."}
+    {#if filterStatus === "menunggu"}
+      Tidak ada pengajuan akun yang menunggu konfirmasi.
+    {:else if cariAktif}
+      Tidak ada akun yang cocok dengan "{cariAktif}".
+    {:else}
+      Belum ada data akun pada filter ini.
+    {/if}
   </p>
 {:else}
   <div class="gulir">
@@ -280,30 +376,76 @@
         </tr>
       </thead>
       <tbody>
-        {#each daftar as a (a.id)}
+        {#each daftarTampil as a (a.id)}
           <tr>
             <td><code>{a.username}</code></td>
             <td><strong>{a.nama}</strong></td>
-            <td><span class="lencana">{a.peran}</span></td>
+            <td><span class="lencana lencana-peran">{a.peran}</span></td>
             <td>
-              <span class={["lencana", isAktif(a) ? "lencana-aktif" : "lencana-nonaktif"]}>
-                {isAktif(a) ? "Aktif" : "Nonaktif"}
-              </span>
+              {#if statusAkun(a) === "menunggu"}
+                <span class="lencana lencana-menunggu">Menunggu</span>
+              {:else if statusAkun(a) === "aktif"}
+                <span class="lencana lencana-aktif">Aktif</span>
+              {:else}
+                <span class="lencana lencana-nonaktif">Nonaktif</span>
+              {/if}
             </td>
             <td>
               {#if a.peran === "laboran"}
                 <span class="teks-redup">Dilindungi</span>
+              {:else if statusAkun(a) === "menunggu"}
+                <div class="aksi-baris">
+                  {#if konfirmasiTolakId === a.id}
+                    <button
+                      type="button"
+                      class="tombol kecil bahaya-isi"
+                      disabled={prosesId === a.id}
+                      onclick={() => tolak(a)}
+                    >
+                      {prosesId === a.id ? "Memproses..." : "Yakin Tolak"}
+                    </button>
+                    <button
+                      type="button"
+                      class="tombol kecil"
+                      disabled={prosesId === a.id}
+                      onclick={() => (konfirmasiTolakId = null)}
+                    >
+                      Batal
+                    </button>
+                  {:else}
+                    <button
+                      type="button"
+                      class="tombol kecil utama"
+                      disabled={prosesId === a.id}
+                      onclick={() => setujui(a)}
+                    >
+                      {prosesId === a.id ? "Memproses..." : "Setujui"}
+                    </button>
+                    <button
+                      type="button"
+                      class="tombol kecil bahaya"
+                      disabled={prosesId === a.id}
+                      onclick={() => (konfirmasiTolakId = a.id)}
+                    >
+                      Tolak
+                    </button>
+                  {/if}
+                </div>
               {:else}
                 <div class="aksi-baris">
                   <button type="button" class="tombol kecil" onclick={() => bukaUbah(a)}>Ubah Nama</button>
                   <button type="button" class="tombol kecil" onclick={() => bukaReset(a)}>Reset Password</button>
                   <button
                     type="button"
-                    class={["tombol kecil", isAktif(a) && "bahaya"]}
-                    disabled={prosesAktifId === a.id}
+                    class={["tombol kecil", statusAkun(a) === "aktif" && "bahaya"]}
+                    disabled={prosesId === a.id}
                     onclick={() => ubahStatusAktif(a)}
                   >
-                    {prosesAktifId === a.id ? "Memproses..." : isAktif(a) ? "Nonaktifkan" : "Aktifkan"}
+                    {prosesId === a.id
+                      ? "Memproses..."
+                      : statusAkun(a) === "aktif"
+                        ? "Nonaktifkan"
+                        : "Aktifkan"}
                   </button>
                 </div>
               {/if}

@@ -35,6 +35,13 @@ export async function masuk(username: string, password: string) {
   sesi.pengguna = hasil.pengguna;
 }
 
+export async function daftar(username: string, nama: string, password: string) {
+  return api<{ pesan: string }>("/api/auth/daftar", {
+    method: "POST",
+    body: { username, nama, password },
+  });
+}
+
 export function keluar() {
   localStorage.removeItem(KUNCI_TOKEN);
   sesi.pengguna = null;

@@ -1052,3 +1052,48 @@ input[type="date"] {
   color: #334155;
   text-transform: capitalize;
 }
+
+/* ---------- Daftar Akun & Konfirmasi Laboran ---------- */
+.tab-login {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.catatan-daftar {
+  margin: 0 0 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #475569;
+}
+
+.filter-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.badge-hitung {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.lencana-menunggu {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.tabel-data .lencana-peran {
+  margin-left: 0;
+  background: #e2e8f0;
+  color: #334155;
+  text-transform: capitalize;
+}
