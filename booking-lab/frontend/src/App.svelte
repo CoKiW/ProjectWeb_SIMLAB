@@ -5,6 +5,7 @@
   import Barang from "./pages/Barang.svelte";
   import BookingSaya from "./pages/BookingSaya.svelte";
   import Jadwal from "./pages/Jadwal.svelte";
+  import KelolaData from "./pages/KelolaData.svelte";
   import Login from "./pages/Login.svelte";
   import PeminjamanSaya from "./pages/PeminjamanSaya.svelte";
   import Persetujuan from "./pages/Persetujuan.svelte";
@@ -29,6 +30,7 @@
         <a href="#/peminjaman-saya" class={[rute.path === "/peminjaman-saya" && "aktif"]}>Peminjaman Saya</a>
       {:else}
         <a href="#/persetujuan" class={[rute.path === "/persetujuan" && "aktif"]}>Persetujuan</a>
+        <a href="#/kelola" class={[rute.path === "/kelola" && "aktif"]}>Data Master</a>
       {/if}
       <a href="#/password" class={[rute.path === "/password" && "aktif"]}>Password</a>
     </nav>
@@ -67,6 +69,13 @@
     {:else if rute.path === "/persetujuan"}
       {#if sesi.pengguna.peran === "laboran"}
         <Persetujuan />
+      {:else}
+        <h2>Halaman khusus laboran</h2>
+        <p><a href="#/jadwal">Kembali ke jadwal</a></p>
+      {/if}
+    {:else if rute.path === "/kelola"}
+      {#if sesi.pengguna.peran === "laboran"}
+        <KelolaData />
       {:else}
         <h2>Halaman khusus laboran</h2>
         <p><a href="#/jadwal">Kembali ke jadwal</a></p>

@@ -119,3 +119,12 @@ export type PeminjamanAdmin = {
   nim: string;
   terlambat: boolean;
 };
+
+// ---------- Admin Data Master ----------
+export type AkunAdmin = {
+  id: number;
+  username: string;
+  nama: string;
+  peran: Peran;
+  aktif: number | boolean;
+};
