@@ -14,11 +14,11 @@ export type HasilLogin =
 // Memeriksa username dan password. Password dicek dulu agar status akun
 // tidak bocor ke pihak yang salah menebak password.
 export async function cekLogin(username: string, password: string): Promise<HasilLogin> {
-  const user = db
+  const user = (await db
     .query(
       "SELECT id, username, nama, peran, password_hash, aktif, menunggu_konfirmasi FROM users WHERE username = ?"
     )
-    .get(username.trim()) as
+    .get(username.trim())) as
     | (Pengguna & { password_hash: string; aktif: number; menunggu_konfirmasi: number })
     | null;
 

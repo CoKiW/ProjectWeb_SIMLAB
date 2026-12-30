@@ -101,11 +101,11 @@ try {
   harapStatus("Nomor lab bukan angka (hapus)", await kirim("DELETE", "/api/admin/labs/abc", laboran), 422);
 } finally {
   await kirim("PUT", `/api/admin/labs/${lab2.id}`, laboran, { nama: namaLab2Asli });
-  for (const id of labUjiIds) {
-    db.query("DELETE FROM bookings WHERE lab_id = ?").run(id);
-    db.query("DELETE FROM labs WHERE id = ?").run(id);
-  }
-  const akhir = db.query("SELECT nama FROM labs WHERE id = ?").get(lab2.id) as { nama: string };
+    for (const id of labUjiIds) {
+      await db.query("DELETE FROM bookings WHERE lab_id = ?").run(id);
+      await db.query("DELETE FROM labs WHERE id = ?").run(id);
+    }
+    const akhir = (await db.query("SELECT nama FROM labs WHERE id = ?").get(lab2.id)) as { nama: string };
   console.log(`\n(lab uji dihapus; nama lab asli dikembalikan: ${akhir.nama})`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }

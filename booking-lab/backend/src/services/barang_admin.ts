@@ -13,54 +13,54 @@ function periksaIsian(d: DataBarang) {
   return null;
 }
 
-function namaSudahDipakai(nama: string, abaikanId = 0) {
-  return !!db.query("SELECT 1 FROM barang WHERE LOWER(nama) = LOWER(?) AND id != ?").get(nama.trim(), abaikanId);
+async function namaSudahDipakai(nama: string, abaikanId = 0): Promise<boolean> {
+  return !!(await db.query("SELECT 1 FROM barang WHERE LOWER(nama) = LOWER(?) AND id != ?").get(nama.trim(), abaikanId));
 }
 
-export function tambahBarang(d: DataBarang): HasilData {
+export async function tambahBarang(d: DataBarang): Promise<HasilData> {
   const salah = periksaIsian(d);
   if (salah) return salah;
-  if (namaSudahDipakai(d.nama)) return tolak(409, "Nama barang itu sudah ada");
-  if (d.lab_id !== undefined && !db.query("SELECT 1 FROM labs WHERE id = ?").get(d.lab_id))
+  if (await namaSudahDipakai(d.nama)) return tolak(409, "Nama barang itu sudah ada");
+  if (d.lab_id !== undefined && !(await db.query("SELECT 1 FROM labs WHERE id = ?").get(d.lab_id)))
     return tolak(404, "Lab tidak ditemukan");
 
-  const data = db
+  const data = await db
     .query("INSERT INTO barang (lab_id, nama, kategori, stok_total) VALUES (?, ?, ?, ?) RETURNING *")
     .get(d.lab_id ?? null, d.nama.trim(), (d.kategori ?? "").trim(), d.stok_total);
   return { ok: true, data };
 }
 
-export function ubahBarang(id: number, d: DataBarang): HasilData {
-  const lama = db.query("SELECT id, kategori FROM barang WHERE id = ?").get(id) as { id: number; kategori: string } | null;
+export async function ubahBarang(id: number, d: DataBarang): Promise<HasilData> {
+  const lama = (await db.query("SELECT id, kategori FROM barang WHERE id = ?").get(id)) as { id: number; kategori: string } | null;
   if (!lama) return tolak(404, "Barang tidak ditemukan");
 
   const salah = periksaIsian(d);
   if (salah) return salah;
-  if (namaSudahDipakai(d.nama, id)) return tolak(409, "Nama barang itu sudah ada");
+  if (await namaSudahDipakai(d.nama, id)) return tolak(409, "Nama barang itu sudah ada");
 
   // Stok total tidak boleh lebih kecil dari yang sedang diajukan atau dipinjam
   const dipakai = (
-    db
+    (await db
       .query("SELECT COALESCE(SUM(jumlah), 0) AS n FROM peminjaman_barang WHERE barang_id = ? AND status IN ('menunggu', 'dipinjam')")
-      .get(id) as { n: number }
+      .get(id)) as { n: number }
   ).n;
   if (d.stok_total < dipakai)
     return tolak(409, `Stok total tidak boleh kurang dari ${dipakai} (sedang diajukan atau dipinjam)`);
 
-  const data = db
+  const data = await db
     .query("UPDATE barang SET nama = ?, kategori = ?, stok_total = ? WHERE id = ? RETURNING *")
     .get(d.nama.trim(), (d.kategori ?? lama.kategori).trim(), d.stok_total, id);
   return { ok: true, data };
 }
 
 // Barang yang punya riwayat peminjaman tidak dihapus supaya riwayatnya tetap utuh
-export function hapusBarang(id: number): HasilData {
-  if (!db.query("SELECT 1 FROM barang WHERE id = ?").get(id)) return tolak(404, "Barang tidak ditemukan");
+export async function hapusBarang(id: number): Promise<HasilData> {
+  if (!(await db.query("SELECT 1 FROM barang WHERE id = ?").get(id))) return tolak(404, "Barang tidak ditemukan");
 
-  const riwayat = db.query("SELECT COUNT(*) AS n FROM peminjaman_barang WHERE barang_id = ?").get(id) as { n: number };
+  const riwayat = (await db.query("SELECT COUNT(*) AS n FROM peminjaman_barang WHERE barang_id = ?").get(id)) as { n: number };
   if (riwayat.n > 0)
     return tolak(409, "Barang ini punya riwayat peminjaman. Ubah stok menjadi 0 kalau sudah tidak dipakai");
 
-  db.query("DELETE FROM barang WHERE id = ?").run(id);
+  await db.query("DELETE FROM barang WHERE id = ?").run(id);
   return { ok: true, data: { id } };
 }

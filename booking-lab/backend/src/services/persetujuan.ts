@@ -5,11 +5,11 @@ import { tolak, type Hasil } from "./hasil";
 export const STATUS_BOOKING = ["menunggu", "disetujui", "ditolak", "dibatalkan"] as const;
 
 // Daftar booking untuk laboran, bisa difilter menurut status ("semua" = tanpa filter)
-export function daftarBookingAdmin(status: string) {
+export async function daftarBookingAdmin(status: string) {
   const filter = status === "semua" ? "" : "WHERE b.status = ?";
   const parameter = status === "semua" ? [] : [status];
 
-  return db
+  return await db
     .query(
       `SELECT b.id, b.tanggal, b.slot_mulai, b.slot_selesai, b.keperluan, b.status,
               b.catatan_admin, b.dibuat_pada,
@@ -24,8 +24,8 @@ export function daftarBookingAdmin(status: string) {
 }
 
 // Mengambil booking yang masih menunggu keputusan, atau menjelaskan kenapa tidak bisa diproses
-function ambilYangMenunggu(id: number): { booking: { id: number; tanggal: string } } | { gagal: Hasil } {
-  const booking = db.query("SELECT id, tanggal, status FROM bookings WHERE id = ?").get(id) as
+async function ambilYangMenunggu(id: number): Promise<{ booking: { id: number; tanggal: string } } | { gagal: Hasil }> {
+  const booking = (await db.query("SELECT id, tanggal, status FROM bookings WHERE id = ?").get(id)) as
     | { id: number; tanggal: string; status: string }
     | null;
 
@@ -36,28 +36,28 @@ function ambilYangMenunggu(id: number): { booking: { id: number; tanggal: string
   return { booking };
 }
 
-export function setujuiBooking(id: number): Hasil {
-  const cek = ambilYangMenunggu(id);
+export async function setujuiBooking(id: number): Promise<Hasil> {
+  const cek = await ambilYangMenunggu(id);
   if ("gagal" in cek) return cek.gagal;
 
   // Booking yang tanggalnya sudah lewat tidak ada gunanya disetujui
   if (cek.booking.tanggal < hariIni()) return tolak(409, "Tanggal booking sudah lewat, tidak bisa disetujui");
 
-  const hasil = db
+  const hasil = await db
     .query("UPDATE bookings SET status = 'disetujui', catatan_admin = '' WHERE id = ? RETURNING *")
     .get(id);
   return { ok: true, booking: hasil };
 }
 
-export function tolakBooking(id: number, alasan: string): Hasil {
+export async function tolakBooking(id: number, alasan: string): Promise<Hasil> {
   const teks = alasan.trim();
   if (!teks) return tolak(400, "Alasan penolakan wajib diisi");
   if (teks.length > 200) return tolak(400, "Alasan maksimal 200 karakter");
 
-  const cek = ambilYangMenunggu(id);
+  const cek = await ambilYangMenunggu(id);
   if ("gagal" in cek) return cek.gagal;
 
-  const hasil = db
+  const hasil = await db
     .query("UPDATE bookings SET status = 'ditolak', catatan_admin = ? WHERE id = ? RETURNING *")
     .get(teks, id);
   return { ok: true, booking: hasil };

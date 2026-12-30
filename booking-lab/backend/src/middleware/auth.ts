@@ -15,9 +15,9 @@ export const authPlugin = new Elysia({ name: "auth-plugin" })
 
     // Cek ulang ke database: akun masih ada dan masih aktif?
     // Peran diambil dari database, bukan dari isi tiket.
-    const user = db
+    const user = (await db
       .query("SELECT id, username, nama, peran FROM users WHERE id = ? AND aktif = 1")
-      .get(Number(data.id)) as Pengguna | null;
+      .get(Number(data.id))) as Pengguna | null;
 
     return { pengguna: user };
   });

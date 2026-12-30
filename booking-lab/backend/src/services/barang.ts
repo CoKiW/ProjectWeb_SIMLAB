@@ -10,8 +10,8 @@ const STOK_TERSEDIA = `b.stok_total - COALESCE(
   (SELECT SUM(p.jumlah) FROM peminjaman_barang p
    WHERE p.barang_id = b.id AND p.status IN ('menunggu', 'dipinjam')), 0)`;
 
-export function daftarBarang() {
-  return db
+export async function daftarBarang() {
+  return await db
     .query(`SELECT b.id, b.nama, b.kategori, b.stok_total, ${STOK_TERSEDIA} AS stok_tersedia FROM barang b ORDER BY b.nama`)
     .all();
 }
@@ -19,7 +19,7 @@ export function daftarBarang() {
 type DataPinjam = { barang_id: number; jumlah: number; tanggal_kembali: string };
 
 // Mengajukan peminjaman. Kalau lolos, stok langsung dicadangkan (status "menunggu").
-export function ajukanPeminjaman(pengguna: Pengguna, data: DataPinjam): HasilPinjam {
+export async function ajukanPeminjaman(pengguna: Pengguna, data: DataPinjam): Promise<HasilPinjam> {
   const { barang_id, jumlah, tanggal_kembali } = data;
 
   if (jumlah < 1) return tolak(400, "Jumlah minimal 1");
@@ -30,14 +30,14 @@ export function ajukanPeminjaman(pengguna: Pengguna, data: DataPinjam): HasilPin
   if (tanggal_kembali > tambahHari(hari, MAKS_HARI_PINJAM))
     return tolak(400, `Peminjaman maksimal ${MAKS_HARI_PINJAM} hari`);
 
-  const barang = db
+  const barang = (await db
     .query(`SELECT b.id, ${STOK_TERSEDIA} AS tersedia FROM barang b WHERE b.id = ?`)
-    .get(barang_id) as { id: number; tersedia: number } | null;
+    .get(barang_id)) as { id: number; tersedia: number } | null;
 
   if (!barang) return tolak(404, "Barang tidak ditemukan");
   if (jumlah > barang.tersedia) return tolak(409, `Stok tidak cukup, tersisa ${barang.tersedia}`);
 
-  const peminjaman = db
+  const peminjaman = await db
     .query(
       `INSERT INTO peminjaman_barang (user_id, barang_id, jumlah, tanggal_pinjam, tanggal_kembali_rencana)
        VALUES (?, ?, ?, ?, ?) RETURNING *`
@@ -48,8 +48,8 @@ export function ajukanPeminjaman(pengguna: Pengguna, data: DataPinjam): HasilPin
 }
 
 // Riwayat peminjaman milik sendiri, lengkap dengan penanda terlambat
-export function daftarPeminjamanSaya(penggunaId: number) {
-  const baris = db
+export async function daftarPeminjamanSaya(penggunaId: number) {
+  const baris = (await db
     .query(
       `SELECT p.id, br.nama AS barang, p.jumlah, p.tanggal_pinjam, p.tanggal_kembali_rencana,
               p.tanggal_kembali_aktual, p.status, p.catatan_admin
@@ -57,7 +57,7 @@ export function daftarPeminjamanSaya(penggunaId: number) {
        WHERE p.user_id = ?
        ORDER BY p.id DESC`
     )
-    .all(penggunaId) as any[];
+    .all(penggunaId)) as any[];
 
   const hari = hariIni();
   return baris.map((p) => ({
@@ -67,29 +67,29 @@ export function daftarPeminjamanSaya(penggunaId: number) {
 }
 
 // Mengambil peminjaman milik sendiri. Milik orang lain diperlakukan seolah-olah tidak ada.
-function ambilMilikSendiri(pengguna: Pengguna, id: number) {
-  return db
+async function ambilMilikSendiri(pengguna: Pengguna, id: number) {
+  return (await db
     .query("SELECT id, status FROM peminjaman_barang WHERE id = ? AND user_id = ?")
-    .get(id, pengguna.id) as { id: number; status: string } | null;
+    .get(id, pengguna.id)) as { id: number; status: string } | null;
 }
 
 // Membatalkan pengajuan, hanya selama belum disetujui
-export function batalkanPeminjaman(pengguna: Pengguna, id: number): HasilPinjam {
-  const p = ambilMilikSendiri(pengguna, id);
+export async function batalkanPeminjaman(pengguna: Pengguna, id: number): Promise<HasilPinjam> {
+  const p = await ambilMilikSendiri(pengguna, id);
   if (!p) return tolak(404, "Peminjaman tidak ditemukan");
   if (p.status !== "menunggu") return tolak(409, `Peminjaman berstatus "${p.status}", hanya yang menunggu yang bisa dibatalkan`);
 
-  const hasil = db.query("UPDATE peminjaman_barang SET status = 'dibatalkan' WHERE id = ? RETURNING *").get(id);
+  const hasil = await db.query("UPDATE peminjaman_barang SET status = 'dibatalkan' WHERE id = ? RETURNING *").get(id);
   return { ok: true, peminjaman: hasil };
 }
 
 // Mengembalikan barang yang sedang dipinjam. Stok otomatis kembali karena dihitung ulang.
-export function kembalikanBarang(pengguna: Pengguna, id: number): HasilPinjam {
-  const p = ambilMilikSendiri(pengguna, id);
+export async function kembalikanBarang(pengguna: Pengguna, id: number): Promise<HasilPinjam> {
+  const p = await ambilMilikSendiri(pengguna, id);
   if (!p) return tolak(404, "Peminjaman tidak ditemukan");
   if (p.status !== "dipinjam") return tolak(409, `Peminjaman berstatus "${p.status}", hanya yang sedang dipinjam yang bisa dikembalikan`);
 
-  const hasil = db
+  const hasil = await db
     .query("UPDATE peminjaman_barang SET status = 'dikembalikan', tanggal_kembali_aktual = ? WHERE id = ? RETURNING *")
     .get(hariIni(), id);
   return { ok: true, peminjaman: hasil };

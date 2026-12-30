@@ -1,6 +1,6 @@
 {
   "name": "backend",
-  "module": "index.ts",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
   "devDependencies": {
@@ -12,6 +12,7 @@
   "dependencies": {
     "@elysiajs/cors": "^1.4.3",
     "@elysiajs/jwt": "^1.4.2",
+    "@libsql/client": "^0.18.0",
     "elysia": "^1.4.32"
   },
   "scripts": {
@@ -30,6 +31,7 @@
     "tes:persetujuan-barang": "bun tes/persetujuan_barang.ts",
     "tes:jadwal-admin": "bun tes/jadwal_admin.ts",
     "tes:akun-barang": "bun tes/akun_barang.ts",
-    "tes:lab-admin": "bun tes/lab_admin.ts"
+    "tes:lab-admin": "bun tes/lab_admin.ts",
+    "start": "bun src/index.ts"
   }
 }

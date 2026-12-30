@@ -6,16 +6,16 @@ import { tolak, type Gagal, type HasilData } from "./hasil";
 const KOLOM_AMAN = "id, username, nama, peran, aktif, menunggu_konfirmasi"; // sengaja tanpa password_hash
 
 // Daftar akun (pengajuan menunggu diletakkan paling atas), bisa dicari berdasarkan NIM atau nama
-export function daftarAkun(cari?: string) {
+export async function daftarAkun(cari?: string) {
   const kata = (cari ?? "").trim();
   if (!kata) {
-    return db
+    return await db
       .query(`SELECT ${KOLOM_AMAN} FROM users ORDER BY menunggu_konfirmasi DESC, peran DESC, username`)
       .all();
   }
 
   const pola = `%${kata}%`;
-  return db
+  return await db
     .query(
       `SELECT ${KOLOM_AMAN} FROM users
        WHERE username LIKE ? OR nama LIKE ?
@@ -39,8 +39,8 @@ function periksaIsianAkun(username: string, nama: string, password: string): Gag
 
 // Hanya akun mahasiswa yang dikelola lewat fitur ini. Akun laboran dilindungi
 // supaya laboran tidak bisa mengunci dirinya sendiri atau mengubah laboran lain.
-function ambilMahasiswa(id: number): { akun: { id: number; nama: string } } | { gagal: Gagal } {
-  const akun = db.query("SELECT id, nama, peran FROM users WHERE id = ?").get(id) as
+async function ambilMahasiswa(id: number): Promise<{ akun: { id: number; nama: string } } | { gagal: Gagal }> {
+  const akun = (await db.query("SELECT id, nama, peran FROM users WHERE id = ?").get(id)) as
     | { id: number; nama: string; peran: string }
     | null;
   if (!akun) return { gagal: tolak(404, "Akun tidak ditemukan") };
@@ -56,9 +56,9 @@ export async function daftarMandiri(d: { username: string; nama: string; passwor
   const salah = periksaIsianAkun(username, nama, d.password);
   if (salah) return salah;
 
-  const ada = db
+  const ada = (await db
     .query("SELECT aktif, menunggu_konfirmasi FROM users WHERE username = ?")
-    .get(username) as { aktif: number; menunggu_konfirmasi: number } | null;
+    .get(username)) as { aktif: number; menunggu_konfirmasi: number } | null;
 
   if (ada) {
     if (ada.menunggu_konfirmasi === 1) {
@@ -73,7 +73,7 @@ export async function daftarMandiri(d: { username: string; nama: string; passwor
   const hash = await Bun.password.hash(d.password);
   try {
     // Peran, aktif, dan menunggu_konfirmasi dipaksa di server (tidak pernah diambil dari body)
-    const data = db
+    const data = await db
       .query(
         `INSERT INTO users (username, nama, password_hash, peran, aktif, menunggu_konfirmasi)
          VALUES (?, ?, ?, 'mahasiswa', 0, 1) RETURNING ${KOLOM_AMAN}`
@@ -96,10 +96,10 @@ export async function tambahAkun(d: { username: string; nama: string; password: 
   const salah = periksaIsianAkun(username, nama, d.password);
   if (salah) return salah;
 
-  if (db.query("SELECT 1 FROM users WHERE username = ?").get(username)) return tolak(409, "NIM itu sudah terdaftar");
+  if (await db.query("SELECT 1 FROM users WHERE username = ?").get(username)) return tolak(409, "NIM itu sudah terdaftar");
 
   const hash = await Bun.password.hash(d.password);
-  const data = db
+  const data = await db
     .query(
       `INSERT INTO users (username, nama, password_hash, peran, aktif, menunggu_konfirmasi)
        VALUES (?, ?, ?, 'mahasiswa', 1, 0) RETURNING ${KOLOM_AMAN}`
@@ -108,62 +108,62 @@ export async function tambahAkun(d: { username: string; nama: string; password: 
   return { ok: true, data };
 }
 
-export function ubahNamaAkun(id: number, namaBaru: string): HasilData {
-  const cek = ambilMahasiswa(id);
+export async function ubahNamaAkun(id: number, namaBaru: string): Promise<HasilData> {
+  const cek = await ambilMahasiswa(id);
   if ("gagal" in cek) return cek.gagal;
 
   const nama = namaBaru.trim();
   if (!nama) return tolak(400, "Nama wajib diisi");
   if (nama.length > 100) return tolak(400, "Nama maksimal 100 karakter");
 
-  const data = db.query(`UPDATE users SET nama = ? WHERE id = ? RETURNING ${KOLOM_AMAN}`).get(nama, id);
+  const data = await db.query(`UPDATE users SET nama = ? WHERE id = ? RETURNING ${KOLOM_AMAN}`).get(nama, id);
   return { ok: true, data };
 }
 
 export async function resetPassword(id: number, passwordBaru: string): Promise<HasilData> {
-  const cek = ambilMahasiswa(id);
+  const cek = await ambilMahasiswa(id);
   if ("gagal" in cek) return cek.gagal;
 
   const salahPassword = periksaPassword(passwordBaru);
   if (salahPassword) return salahPassword;
 
   const hash = await Bun.password.hash(passwordBaru);
-  db.query("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, id);
+  await db.query("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, id);
   return { ok: true, data: { id } };
 }
 
 // Menyetujui pengajuan akun baru
-export function setujuiAkun(id: number): HasilData {
-  const cek = ambilMahasiswa(id);
+export async function setujuiAkun(id: number): Promise<HasilData> {
+  const cek = await ambilMahasiswa(id);
   if ("gagal" in cek) return cek.gagal;
 
-  const status = db
+  const status = (await db
     .query("SELECT menunggu_konfirmasi FROM users WHERE id = ?")
-    .get(id) as { menunggu_konfirmasi: number } | null;
+    .get(id)) as { menunggu_konfirmasi: number } | null;
   if (!status) return tolak(404, "Akun tidak ditemukan");
   if (status.menunggu_konfirmasi !== 1) return tolak(409, "Akun ini tidak sedang menunggu konfirmasi");
 
-  const data = db
+  const data = await db
     .query(`UPDATE users SET aktif = 1, menunggu_konfirmasi = 0 WHERE id = ? RETURNING ${KOLOM_AMAN}`)
     .get(id);
   return { ok: true, data };
 }
 
 // Menolak dan menghapus pengajuan akun baru (hanya yang belum pernah aktif/punya riwayat)
-export function tolakAkun(id: number): HasilData {
-  const cek = ambilMahasiswa(id);
+export async function tolakAkun(id: number): Promise<HasilData> {
+  const cek = await ambilMahasiswa(id);
   if ("gagal" in cek) return cek.gagal;
 
-  const status = db
+  const status = (await db
     .query("SELECT aktif, menunggu_konfirmasi FROM users WHERE id = ?")
-    .get(id) as { aktif: number; menunggu_konfirmasi: number } | null;
+    .get(id)) as { aktif: number; menunggu_konfirmasi: number } | null;
   if (!status) return tolak(404, "Akun tidak ditemukan");
   if (status.menunggu_konfirmasi !== 1 || status.aktif !== 0) {
     return tolak(409, "Hanya pengajuan akun yang sedang menunggu konfirmasi yang dapat ditolak");
   }
 
   try {
-    const hasil = db.query("DELETE FROM users WHERE id = ? AND menunggu_konfirmasi = 1 AND aktif = 0").run(id);
+    const hasil = await db.query("DELETE FROM users WHERE id = ? AND menunggu_konfirmasi = 1 AND aktif = 0").run(id);
     if (!hasil.changes) return tolak(409, "Pengajuan akun tidak dapat dihapus");
     return { ok: true, data: { id } };
   } catch {
@@ -172,11 +172,11 @@ export function tolakAkun(id: number): HasilData {
 }
 
 // Menonaktifkan atau mengaktifkan akun: riwayat tetap utuh
-export function aturAktif(id: number, aktif: boolean): HasilData {
-  const cek = ambilMahasiswa(id);
+export async function aturAktif(id: number, aktif: boolean): Promise<HasilData> {
+  const cek = await ambilMahasiswa(id);
   if ("gagal" in cek) return cek.gagal;
 
-  const data = db
+  const data = await db
     .query(`UPDATE users SET aktif = ?, menunggu_konfirmasi = 0 WHERE id = ? RETURNING ${KOLOM_AMAN}`)
     .get(aktif ? 1 : 0, id);
   return { ok: true, data };
@@ -184,7 +184,7 @@ export function aturAktif(id: number, aktif: boolean): HasilData {
 
 // Mengubah password milik sendiri (semua peran)
 export async function ubahPasswordSendiri(pengguna: Pengguna, lama: string, baru: string): Promise<HasilData> {
-  const user = db.query("SELECT password_hash FROM users WHERE id = ?").get(pengguna.id) as
+  const user = (await db.query("SELECT password_hash FROM users WHERE id = ?").get(pengguna.id)) as
     | { password_hash: string }
     | null;
   if (!user) return tolak(404, "Akun tidak ditemukan");
@@ -196,6 +196,6 @@ export async function ubahPasswordSendiri(pengguna: Pengguna, lama: string, baru
   if (baru === lama) return tolak(400, "Password baru harus berbeda dari password lama");
 
   const hash = await Bun.password.hash(baru);
-  db.query("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, pengguna.id);
+  await db.query("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, pengguna.id);
   return { ok: true, data: { id: pengguna.id } };
 }

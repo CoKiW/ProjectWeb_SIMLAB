@@ -9,7 +9,7 @@ const hanyaLaboran = wajibPeran("laboran");
 export const adminBarangRoutes = new Elysia({ prefix: "/api/admin/barang" })
   .use(authPlugin)
 
-  .post("/", ({ body, set }) => jawabData(tambahBarang(body), set, "Barang ditambahkan", 201), {
+  .post("/", async ({ body, set }) => jawabData(await tambahBarang(body), set, "Barang ditambahkan", 201), {
     beforeHandle: hanyaLaboran,
     body: t.Object({
       nama: t.String(),
@@ -21,10 +21,10 @@ export const adminBarangRoutes = new Elysia({ prefix: "/api/admin/barang" })
 
   .put(
     "/:id",
-    ({ params, body, set }) => {
+    async ({ params, body, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(ubahBarang(id, body), set, "Barang diubah");
+      return jawabData(await ubahBarang(id, body), set, "Barang diubah");
     },
     {
       beforeHandle: hanyaLaboran,
@@ -34,10 +34,10 @@ export const adminBarangRoutes = new Elysia({ prefix: "/api/admin/barang" })
 
   .delete(
     "/:id",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(hapusBarang(id), set, "Barang dihapus");
+      return jawabData(await hapusBarang(id), set, "Barang dihapus");
     },
     { beforeHandle: hanyaLaboran }
   );

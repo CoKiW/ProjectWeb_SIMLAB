@@ -94,7 +94,7 @@ try {
   harapStatus("Booking tidak ada", await kirim("PUT", "/api/admin/bookings/99999/setujui", laboran), 404);
   harapStatus("Nomor bukan angka", await kirim("PUT", "/api/admin/bookings/abc/setujui", laboran), 422);
 } finally {
-  for (const id of buatIds) db.query("DELETE FROM bookings WHERE id = ?").run(id);
+  for (const id of buatIds) await db.query("DELETE FROM bookings WHERE id = ?").run(id);
   console.log(`\n(${buatIds.length} data uji sudah dihapus lagi)`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }

@@ -16,14 +16,14 @@ export const adminRoutes = new Elysia({ prefix: "/api/admin" })
   // Daftar booking. Bawaan: yang menunggu persetujuan. Pilihan: ?status=semua
   .get(
     "/bookings",
-    ({ query, set }) => {
+    async ({ query, set }) => {
       const status = query.status ?? "menunggu";
 
       if (status !== "semua" && !(STATUS_BOOKING as readonly string[]).includes(status)) {
         set.status = 400;
         return { error: `Status harus salah satu dari: ${STATUS_BOOKING.join(", ")}, semua` };
       }
-      return daftarBookingAdmin(status);
+      return await daftarBookingAdmin(status);
     },
     { beforeHandle: hanyaLaboran }
   )
@@ -31,14 +31,14 @@ export const adminRoutes = new Elysia({ prefix: "/api/admin" })
   // Setujui booking
   .put(
     "/bookings/:id/setujui",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) {
         set.status = 422;
         return { error: "Nomor booking harus berupa angka" };
       }
 
-      const hasil = setujuiBooking(id);
+      const hasil = await setujuiBooking(id);
       if (!hasil.ok) {
         set.status = hasil.status;
         return { error: hasil.error };
@@ -51,14 +51,14 @@ export const adminRoutes = new Elysia({ prefix: "/api/admin" })
   // Tolak booking (alasan wajib)
   .put(
     "/bookings/:id/tolak",
-    ({ params, body, set }) => {
+    async ({ params, body, set }) => {
       const id = keId(params.id);
       if (!id) {
         set.status = 422;
         return { error: "Nomor booking harus berupa angka" };
       }
 
-      const hasil = tolakBooking(id, body.alasan);
+      const hasil = await tolakBooking(id, body.alasan);
       if (!hasil.ok) {
         set.status = hasil.status;
         return { error: hasil.error };

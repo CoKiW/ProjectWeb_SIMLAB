@@ -5,7 +5,7 @@
 export const KUNCI_TOKEN = "simlab_token";
 export const EVENT_SESI_HABIS = "simlab:sesi-habis";
 
-const ALAMAT_SERVER: string = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+const ALAMAT_SERVER: string = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 export class ApiError extends Error {
   status: number;

@@ -10,7 +10,7 @@ export const jadwalRoutes = new Elysia({ prefix: "/api/jadwal" })
   // Daftar jadwal kuliah mentah satu lab (harus login)
   .get(
     "/",
-    ({ query, set }) => {
+    async ({ query, set }) => {
       const labId = Number(query.lab_id);
 
       if (!labId) {
@@ -18,7 +18,7 @@ export const jadwalRoutes = new Elysia({ prefix: "/api/jadwal" })
         return { error: "lab_id wajib diisi, contoh: /api/jadwal?lab_id=1" };
       }
 
-      return db
+      return await db
         .query("SELECT * FROM jadwal_kuliah WHERE lab_id = ? ORDER BY hari, slot")
         .all(labId);
     },
@@ -28,7 +28,7 @@ export const jadwalRoutes = new Elysia({ prefix: "/api/jadwal" })
   // Jadwal satu pekan: kuliah + libur + booking (harus login)
   .get(
     "/pekan",
-    ({ query, set, pengguna }) => {
+    async ({ query, set, pengguna }) => {
       const labId = Number(query.lab_id);
       const tanggal = query.tanggal ?? hariIni();
 
@@ -37,7 +37,7 @@ export const jadwalRoutes = new Elysia({ prefix: "/api/jadwal" })
         return { error: "lab_id wajib diisi dan tanggal harus berformat YYYY-MM-DD" };
       }
 
-      const hasil = jadwalPekan(labId, tanggal, pengguna!);
+      const hasil = await jadwalPekan(labId, tanggal, pengguna!);
       if (!hasil) {
         set.status = 404;
         return { error: "Lab tidak ditemukan" };

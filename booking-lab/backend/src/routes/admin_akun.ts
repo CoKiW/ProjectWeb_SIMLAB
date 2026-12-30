@@ -18,7 +18,7 @@ export const adminAkunRoutes = new Elysia({ prefix: "/api/admin/akun" })
   .use(authPlugin)
 
   // Daftar akun, bisa dicari: ?cari=asep
-  .get("/", ({ query }) => daftarAkun(query.cari), { beforeHandle: hanyaLaboran })
+  .get("/", async ({ query }) => await daftarAkun(query.cari), { beforeHandle: hanyaLaboran })
 
   // Tambah akun mahasiswa (langsung aktif)
   .post(
@@ -33,10 +33,10 @@ export const adminAkunRoutes = new Elysia({ prefix: "/api/admin/akun" })
   // Ubah nama
   .put(
     "/:id",
-    ({ params, body, set }) => {
+    async ({ params, body, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(ubahNamaAkun(id, body.nama), set, "Nama akun diubah");
+      return jawabData(await ubahNamaAkun(id, body.nama), set, "Nama akun diubah");
     },
     { beforeHandle: hanyaLaboran, body: t.Object({ nama: t.String() }) }
   )
@@ -55,10 +55,10 @@ export const adminAkunRoutes = new Elysia({ prefix: "/api/admin/akun" })
   // Setujui pengajuan akun baru
   .put(
     "/:id/setujui",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(setujuiAkun(id), set, "Pengajuan akun disetujui");
+      return jawabData(await setujuiAkun(id), set, "Pengajuan akun disetujui");
     },
     { beforeHandle: hanyaLaboran }
   )
@@ -66,10 +66,10 @@ export const adminAkunRoutes = new Elysia({ prefix: "/api/admin/akun" })
   // Tolak dan hapus pengajuan akun baru
   .delete(
     "/:id/tolak",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(tolakAkun(id), set, "Pengajuan akun ditolak dan dihapus");
+      return jawabData(await tolakAkun(id), set, "Pengajuan akun ditolak dan dihapus");
     },
     { beforeHandle: hanyaLaboran }
   )
@@ -77,10 +77,10 @@ export const adminAkunRoutes = new Elysia({ prefix: "/api/admin/akun" })
   // Aktifkan atau nonaktifkan akun
   .put(
     "/:id/aktif",
-    ({ params, body, set }) => {
+    async ({ params, body, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(aturAktif(id, body.aktif), set, body.aktif ? "Akun diaktifkan" : "Akun dinonaktifkan");
+      return jawabData(await aturAktif(id, body.aktif), set, body.aktif ? "Akun diaktifkan" : "Akun dinonaktifkan");
     },
     { beforeHandle: hanyaLaboran, body: t.Object({ aktif: t.Boolean() }) }
   );

@@ -90,7 +90,7 @@ try {
   // Pengembalian
   harapStatus("Mengembalikan sebelum disetujui", await kirim("PUT", `/api/peminjaman/${p2.data.peminjaman.id}/kembali`, asep), 409);
   // Persetujuan laboran belum dibuat, jadi disetujui langsung lewat database untuk uji ini
-  db.query("UPDATE peminjaman_barang SET status = 'dipinjam' WHERE id = ?").run(p2.data.peminjaman.id);
+  await db.query("UPDATE peminjaman_barang SET status = 'dipinjam' WHERE id = ?").run(p2.data.peminjaman.id);
   harapStatus("Membatalkan yang sudah dipinjam", await kirim("DELETE", `/api/peminjaman/${p2.data.peminjaman.id}`, asep), 409);
   harapStatus("Naufal mengembalikan milik Asep", await kirim("PUT", `/api/peminjaman/${p2.data.peminjaman.id}/kembali`, naufal), 404);
   const balik = await kirim("PUT", `/api/peminjaman/${p2.data.peminjaman.id}/kembali`, asep);
@@ -100,9 +100,9 @@ try {
   harapStatus("Mengembalikan dua kali", await kirim("PUT", `/api/peminjaman/${p2.data.peminjaman.id}/kembali`, asep), 409);
 
   // Terlambat (dibuat langsung di database dengan tanggal kembali kemarin)
-  const telat = db
+  const telat = (await db
     .query("INSERT INTO peminjaman_barang (user_id, barang_id, jumlah, tanggal_pinjam, tanggal_kembali_rencana, status) VALUES (1, ?, 1, ?, ?, 'dipinjam') RETURNING id")
-    .get(awal.id, tambahHari(hariIni(), -5), tambahHari(hariIni(), -1)) as { id: number };
+    .get(awal.id, tambahHari(hariIni(), -5), tambahHari(hariIni(), -1))) as { id: number };
   buatIds.push(telat.id);
   const riwayat = await kirim("GET", "/api/peminjaman/saya", naufal);
   const barisTelat = riwayat.data.find((x: any) => x.id === telat.id);
@@ -112,7 +112,7 @@ try {
   harapStatus("Nomor bukan angka (kembalikan)", await kirim("PUT", "/api/peminjaman/abc/kembali", naufal), 422);
   harapStatus("Riwayat oleh laboran", await kirim("GET", "/api/peminjaman/saya", laboran), 403);
 } finally {
-  for (const id of buatIds) db.query("DELETE FROM peminjaman_barang WHERE id = ?").run(id);
+  for (const id of buatIds) await db.query("DELETE FROM peminjaman_barang WHERE id = ?").run(id);
   console.log(`\n(${buatIds.length} data uji sudah dihapus lagi)`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }

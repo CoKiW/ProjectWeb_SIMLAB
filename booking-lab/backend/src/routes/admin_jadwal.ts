@@ -34,27 +34,27 @@ export const adminJadwalRoutes = new Elysia({ prefix: "/api/admin" })
   .use(authPlugin)
 
   // ---- Jadwal kuliah ----
-  .post("/jadwal-kuliah", ({ body, set }) => jawab(tambahKuliah(body), set, "Jadwal kuliah ditambahkan", 201), {
+  .post("/jadwal-kuliah", async ({ body, set }) => jawab(await tambahKuliah(body), set, "Jadwal kuliah ditambahkan", 201), {
     beforeHandle: hanyaLaboran,
     body: bentukKuliah,
   })
 
   .put(
     "/jadwal-kuliah/:id",
-    ({ params, body, set }) => {
+    async ({ params, body, set }) => {
       const id = keId(params.id);
       if (!id) return idSalah(set);
-      return jawab(ubahKuliah(id, body), set, "Jadwal kuliah diubah");
+      return jawab(await ubahKuliah(id, body), set, "Jadwal kuliah diubah");
     },
     { beforeHandle: hanyaLaboran, body: bentukKuliah }
   )
 
   .delete(
     "/jadwal-kuliah/:id",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) return idSalah(set);
-      return jawab(hapusKuliah(id), set, "Jadwal kuliah dihapus");
+      return jawab(await hapusKuliah(id), set, "Jadwal kuliah dihapus");
     },
     { beforeHandle: hanyaLaboran }
   )
@@ -62,7 +62,7 @@ export const adminJadwalRoutes = new Elysia({ prefix: "/api/admin" })
   // ---- Libur kuliah ----
   .post(
     "/libur",
-    ({ body, set, pengguna }) => jawab(tandaiLibur(pengguna!, body), set, "Kuliah ditandai libur", 201),
+    async ({ body, set, pengguna }) => jawab(await tandaiLibur(pengguna!, body), set, "Kuliah ditandai libur", 201),
     {
       beforeHandle: hanyaLaboran,
       body: t.Object({ jadwal_id: t.Integer(), tanggal: t.String(), keterangan: t.Optional(t.String()) }),
@@ -71,10 +71,10 @@ export const adminJadwalRoutes = new Elysia({ prefix: "/api/admin" })
 
   .delete(
     "/libur/:id",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) return idSalah(set);
-      return jawab(batalkanLibur(id), set, "Libur dibatalkan");
+      return jawab(await batalkanLibur(id), set, "Libur dibatalkan");
     },
     { beforeHandle: hanyaLaboran }
   );

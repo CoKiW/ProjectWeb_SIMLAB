@@ -26,40 +26,40 @@ export const adminPeminjamanRoutes = new Elysia({ prefix: "/api/admin/peminjaman
   // Daftar peminjaman. Bawaan: yang menunggu persetujuan. Pilihan: ?status=dipinjam, semua, dst.
   .get(
     "/",
-    ({ query, set }) => {
+    async ({ query, set }) => {
       const status = query.status ?? "menunggu";
 
       if (status !== "semua" && !(STATUS_PEMINJAMAN as readonly string[]).includes(status)) {
         set.status = 400;
         return { error: `Status harus salah satu dari: ${STATUS_PEMINJAMAN.join(", ")}, semua` };
       }
-      return daftarPeminjamanAdmin(status);
+      return await daftarPeminjamanAdmin(status);
     },
     { beforeHandle: hanyaLaboran }
   )
 
   .put(
     "/:id/setujui",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) {
         set.status = 422;
         return { error: "Nomor peminjaman harus berupa angka" };
       }
-      return jawab(setujuiPeminjaman(id), set, "Peminjaman disetujui");
+      return jawab(await setujuiPeminjaman(id), set, "Peminjaman disetujui");
     },
     { beforeHandle: hanyaLaboran }
   )
 
   .put(
     "/:id/tolak",
-    ({ params, body, set }) => {
+    async ({ params, body, set }) => {
       const id = keId(params.id);
       if (!id) {
         set.status = 422;
         return { error: "Nomor peminjaman harus berupa angka" };
       }
-      return jawab(tolakPeminjaman(id, body.alasan), set, "Peminjaman ditolak");
+      return jawab(await tolakPeminjaman(id, body.alasan), set, "Peminjaman ditolak");
     },
     { beforeHandle: hanyaLaboran, body: t.Object({ alasan: t.String() }) }
   )
@@ -67,13 +67,13 @@ export const adminPeminjamanRoutes = new Elysia({ prefix: "/api/admin/peminjaman
   // Koreksi: tandai barang sudah dikembalikan
   .put(
     "/:id/kembali",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) {
         set.status = 422;
         return { error: "Nomor peminjaman harus berupa angka" };
       }
-      return jawab(tandaiDikembalikan(id), set, "Barang ditandai sudah dikembalikan");
+      return jawab(await tandaiDikembalikan(id), set, "Barang ditandai sudah dikembalikan");
     },
     { beforeHandle: hanyaLaboran }
   );

@@ -37,7 +37,7 @@ const harapStatus = (judul: string, r: { status: number; data: any }, harapan: n
 
 const naufal = await ambilTiket("452024611110", "Simlab#110");
 const laboran = await ambilTiket("laboran", "Laboran#2026");
-db.query("DELETE FROM users WHERE username = ?").run(NIM_UJI); // sisa uji sebelumnya, kalau ada
+await db.query("DELETE FROM users WHERE username = ?").run(NIM_UJI); // sisa uji sebelumnya, kalau ada
 
 try {
   // ================= BARANG =================
@@ -142,9 +142,9 @@ try {
   harapStatus("Login dengan password sebelum diubah", { status: (await masuk(NIM_UJI, "PasswordBaru#1")).status, data: {} }, 401);
   periksa("Login dengan password yang baru diubah", (await masuk(NIM_UJI, "BaruLagi#123")).status === 200, 200);
 } finally {
-  db.query("DELETE FROM peminjaman_barang WHERE barang_id IN (SELECT id FROM barang WHERE nama LIKE '%Uji%')").run();
-  for (const id of barangIds) db.query("DELETE FROM barang WHERE id = ?").run(id);
-  db.query("DELETE FROM users WHERE username = ?").run(NIM_UJI);
+  await db.query("DELETE FROM peminjaman_barang WHERE barang_id IN (SELECT id FROM barang WHERE nama LIKE '%Uji%')").run();
+  for (const id of barangIds) await db.query("DELETE FROM barang WHERE id = ?").run(id);
+  await db.query("DELETE FROM users WHERE username = ?").run(NIM_UJI);
   console.log(`\n(${barangIds.length} barang dan 1 akun uji sudah dihapus lagi)`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }

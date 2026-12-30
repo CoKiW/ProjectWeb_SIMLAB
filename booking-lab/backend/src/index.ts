@@ -15,8 +15,12 @@ import { adminAkunRoutes } from "./routes/admin_akun";
 import { akunRoutes } from "./routes/akun";
 import { adminLabRoutes } from "./routes/admin_lab";
 
+const allowedOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(",").map((u) => u.trim()).filter(Boolean)
+  : true;
+
 const app = new Elysia()
-  .use(cors())
+  .use(cors({ origin: allowedOrigins }))
 
   // Penanganan kesalahan terpusat: jawaban selalu berbentuk JSON yang rapi
   .onError({ as: "global" }, ({ code, error, set }) => {
@@ -47,7 +51,12 @@ const app = new Elysia()
   .use(adminLabRoutes)
   .use(adminBarangRoutes)
   .use(adminAkunRoutes)
-  .use(akunRoutes)
-  .listen(3000);
+  .use(akunRoutes);
 
-console.log(`Server jalan di http://localhost:${app.server?.port}`);
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT) || 3000;
+  app.listen(port);
+  console.log(`Server jalan di http://localhost:${app.server?.port}`);
+}
+
+export default app;

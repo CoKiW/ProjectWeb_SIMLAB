@@ -75,7 +75,7 @@ try {
   periksa("Riwayat tanpa tiket", (await kirim("GET", "/api/bookings/saya")).status, 401);
   periksa("Batalkan tanpa tiket", (await kirim("DELETE", `/api/bookings/${b.data.booking.id}`)).status, 401);
 } finally {
-  for (const id of buatIds) db.query("DELETE FROM bookings WHERE id = ?").run(id);
+  for (const id of buatIds) await db.query("DELETE FROM bookings WHERE id = ?").run(id);
   console.log(`\n(${buatIds.length} data uji sudah dihapus lagi)`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }

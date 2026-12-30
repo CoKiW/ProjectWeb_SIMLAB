@@ -7,8 +7,8 @@ export const labsRoutes = new Elysia({ prefix: "/api/labs" })
   // Daftar semua lab (harus login)
   .get(
     "/",
-    () => {
-      return db.query("SELECT * FROM labs ORDER BY id").all();
+    async () => {
+      return await db.query("SELECT * FROM labs ORDER BY id").all();
     },
     { beforeHandle: wajibLogin }
   );

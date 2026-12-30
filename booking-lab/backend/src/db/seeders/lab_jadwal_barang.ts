@@ -76,16 +76,16 @@ const DAFTAR_LAB = [
   { nama: "Lab TI Lantai 4 (404)", kapasitas: 40, lokasi: "Gedung TI Lantai 4", jadwal: LAB_404 },
 ];
 
-export default function seedLabJadwalBarang() {
+export default async function seedLabJadwalBarang() {
   // Isi hanya kalau tabel labs masih kosong, supaya tidak dobel
-  if (db.query("SELECT 1 FROM labs LIMIT 1").get()) {
+  if (await db.query("SELECT 1 FROM labs LIMIT 1").get()) {
     console.log("Dilewati: lab, jadwal, dan barang sudah terisi");
     return;
   }
 
   let totalKuliah = 0;
 
-  db.transaction(() => {
+  await db.transaction(async () => {
     const tambahLab = db.query("INSERT INTO labs (nama, kapasitas, lokasi) VALUES (?, ?, ?) RETURNING id");
     const tambahJadwal = db.query(
       "INSERT INTO jadwal_kuliah (lab_id, hari, slot, mata_kuliah, kelas, dosen, semester) VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -93,10 +93,10 @@ export default function seedLabJadwalBarang() {
 
     let labPertama = 0;
     for (const lab of DAFTAR_LAB) {
-      const baru = tambahLab.get(lab.nama, lab.kapasitas, lab.lokasi) as { id: number };
+      const baru = (await tambahLab.get(lab.nama, lab.kapasitas, lab.lokasi)) as { id: number };
       if (!labPertama) labPertama = baru.id;
       for (const k of lab.jadwal) {
-        tambahJadwal.run(baru.id, ...k);
+        await tambahJadwal.run(baru.id, ...k);
         totalKuliah++;
       }
     }
@@ -105,10 +105,10 @@ export default function seedLabJadwalBarang() {
     const tambahBarang = db.query(
       "INSERT INTO barang (lab_id, nama, kategori, stok_total) VALUES (?, ?, ?, ?)"
     );
-    tambahBarang.run(labPertama, "Monitor", "Perangkat", 10);
-    tambahBarang.run(labPertama, "Keyboard", "Perangkat", 15);
-    tambahBarang.run(labPertama, "Mouse", "Perangkat", 20);
-    tambahBarang.run(labPertama, "PC", "Komputer", 5);
+    await tambahBarang.run(labPertama, "Monitor", "Perangkat", 10);
+    await tambahBarang.run(labPertama, "Keyboard", "Perangkat", 15);
+    await tambahBarang.run(labPertama, "Mouse", "Perangkat", 20);
+    await tambahBarang.run(labPertama, "PC", "Komputer", 5);
   })();
 
   console.log(`Seeder selesai: ${DAFTAR_LAB.length} lab, ${totalKuliah} jadwal kuliah, 4 barang`);

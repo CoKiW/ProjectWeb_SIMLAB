@@ -109,7 +109,7 @@ try {
   await kirim("POST", "/api/admin/libur", laboran, liburBody);
   const pindah = await kirim("PUT", `/api/admin/jadwal-kuliah/${jadwalId}`, laboran, { ...kuliahBaru, hari: 2, slot: 7 });
   periksa("Memindahkan kuliah ke Selasa Jam 7", pindah.status === 200 && pindah.data.data.hari === 2 && pindah.data.data.slot === 7, pindah.status, `hari ${pindah.data.data?.hari}, slot ${pindah.data.data?.slot}`);
-  const sisaLibur = db.query("SELECT COUNT(*) AS n FROM libur_kuliah WHERE jadwal_id = ?").get(jadwalId) as { n: number };
+  const sisaLibur = (await db.query("SELECT COUNT(*) AS n FROM libur_kuliah WHERE jadwal_id = ?").get(jadwalId)) as { n: number };
   periksa("Catatan libur lama ikut dibuang saat pindah", sisaLibur.n === 0, 200, `sisa catatan libur: ${sisaLibur.n}`);
   harapStatus("Slot lama (Senin Jam 7) bisa dibooking lagi", await kirim("POST", "/api/bookings", naufal, booking(7)).then((r) => { if (r.data.booking?.id) bookingIds.push(r.data.booking.id); return r; }), 201);
   harapStatus("Mengubah kuliah yang tidak ada", await kirim("PUT", "/api/admin/jadwal-kuliah/99999", laboran, kuliahBaru), 404);
@@ -126,8 +126,8 @@ try {
   harapStatus("Menghapus kuliah yang sudah terhapus", await kirim("DELETE", `/api/admin/jadwal-kuliah/${jadwalId}`, laboran), 404);
   harapStatus("Nomor bukan angka", await kirim("DELETE", "/api/admin/jadwal-kuliah/abc", laboran), 422);
 } finally {
-  for (const id of bookingIds) db.query("DELETE FROM bookings WHERE id = ?").run(id);
-  for (const id of kuliahIds) db.query("DELETE FROM jadwal_kuliah WHERE id = ?").run(id);
+  for (const id of bookingIds) await db.query("DELETE FROM bookings WHERE id = ?").run(id);
+  for (const id of kuliahIds) await db.query("DELETE FROM jadwal_kuliah WHERE id = ?").run(id);
   console.log(`\n(${bookingIds.length} booking dan ${kuliahIds.length} kuliah uji sudah dihapus lagi)`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }

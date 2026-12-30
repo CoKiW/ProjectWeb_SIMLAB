@@ -15,7 +15,7 @@ type DataBooking = {
 
 // Mengajukan booking. Semua pemeriksaan dilakukan berurutan;
 // kalau lolos semua, booking disimpan dengan status "menunggu" persetujuan laboran.
-export function ajukanBooking(pengguna: Pengguna, data: DataBooking): Hasil {
+export async function ajukanBooking(pengguna: Pengguna, data: DataBooking): Promise<Hasil> {
   const keperluan = data.keperluan.trim();
   const { lab_id, tanggal, slot_mulai, slot_selesai } = data;
 
@@ -24,7 +24,7 @@ export function ajukanBooking(pengguna: Pengguna, data: DataBooking): Hasil {
   if (keperluan.length > 200) return tolak(400, "Keperluan maksimal 200 karakter");
   if (!tanggalValid(tanggal)) return tolak(400, "Tanggal harus berformat YYYY-MM-DD");
 
-  if (!db.query("SELECT 1 FROM labs WHERE id = ?").get(lab_id)) return tolak(404, "Lab tidak ditemukan");
+  if (!(await db.query("SELECT 1 FROM labs WHERE id = ?").get(lab_id))) return tolak(404, "Lab tidak ditemukan");
 
   // 2) Pemeriksaan slot
   if (slot_mulai < 1 || slot_selesai > SLOTS.length || slot_mulai > slot_selesai)
@@ -42,7 +42,7 @@ export function ajukanBooking(pengguna: Pengguna, data: DataBooking): Hasil {
   if (HARI_TIDAK_TERSEDIA.includes(hari)) return tolak(409, "Lab tidak tersedia pada hari Jumat");
 
   // 4) Bentrok dengan kuliah? Kuliah yang libur pada tanggal itu diabaikan.
-  const kuliah = db
+  const kuliah = (await db
     .query(
       `SELECT j.mata_kuliah, j.slot FROM jadwal_kuliah j
        WHERE j.lab_id = ? AND j.hari = ? AND j.slot BETWEEN ? AND ?
@@ -51,12 +51,12 @@ export function ajukanBooking(pengguna: Pengguna, data: DataBooking): Hasil {
          )
        ORDER BY j.slot`
     )
-    .get(lab_id, hari, slot_mulai, slot_selesai, tanggal) as { mata_kuliah: string; slot: number } | null;
+    .get(lab_id, hari, slot_mulai, slot_selesai, tanggal)) as { mata_kuliah: string; slot: number } | null;
 
   if (kuliah) return tolak(409, `Lab dipakai kuliah ${kuliah.mata_kuliah} (Jam ${kuliah.slot})`);
 
   // 5) Bentrok dengan booking lain yang masih memegang slot?
-  const bentrok = db
+  const bentrok = await db
     .query(
       `SELECT 1 FROM bookings
        WHERE lab_id = ? AND tanggal = ? AND status IN ('menunggu', 'disetujui')
@@ -67,7 +67,7 @@ export function ajukanBooking(pengguna: Pengguna, data: DataBooking): Hasil {
   if (bentrok) return tolak(409, "Slot itu sudah dipesan atau sedang menunggu persetujuan");
 
   // 6) Lolos semua: simpan
-  const booking = db
+  const booking = await db
     .query(
       `INSERT INTO bookings (user_id, lab_id, keperluan, tanggal, slot_mulai, slot_selesai)
        VALUES (?, ?, ?, ?, ?, ?) RETURNING *`
@@ -77,10 +77,9 @@ export function ajukanBooking(pengguna: Pengguna, data: DataBooking): Hasil {
   return { ok: true, booking };
 }
 
-
 // Daftar booking milik satu pengguna, yang terbaru di atas
-export function daftarBookingSaya(penggunaId: number) {
-  return db
+export async function daftarBookingSaya(penggunaId: number) {
+  return await db
     .query(
       `SELECT b.id, b.tanggal, b.slot_mulai, b.slot_selesai, b.keperluan, b.status,
               b.catatan_admin, b.dibuat_pada, l.nama AS lab
@@ -92,18 +91,18 @@ export function daftarBookingSaya(penggunaId: number) {
 }
 
 // Membatalkan booking milik sendiri. Slot langsung terlepas untuk orang lain.
-export function batalkanBooking(pengguna: Pengguna, id: number): Hasil {
+export async function batalkanBooking(pengguna: Pengguna, id: number): Promise<Hasil> {
   // Booking milik orang lain diperlakukan seolah-olah tidak ada
-  const booking = db
+  const booking = (await db
     .query("SELECT id, status FROM bookings WHERE id = ? AND user_id = ?")
-    .get(id, pengguna.id) as { id: number; status: string } | null;
+    .get(id, pengguna.id)) as { id: number; status: string } | null;
 
   if (!booking) return tolak(404, "Booking tidak ditemukan");
 
   if (booking.status !== "menunggu" && booking.status !== "disetujui")
     return tolak(409, `Booking berstatus "${booking.status}", tidak bisa dibatalkan`);
 
-  const hasil = db
+  const hasil = await db
     .query("UPDATE bookings SET status = 'dibatalkan' WHERE id = ? RETURNING *")
     .get(id);
 

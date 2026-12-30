@@ -26,8 +26,8 @@ export const peminjamanRoutes = new Elysia({ prefix: "/api/peminjaman" })
   // Ajukan peminjaman barang (hanya mahasiswa)
   .post(
     "/",
-    ({ body, set, pengguna }) => {
-      const hasil = ajukanPeminjaman(pengguna!, body);
+    async ({ body, set, pengguna }) => {
+      const hasil = await ajukanPeminjaman(pengguna!, body);
       if (hasil.ok) set.status = 201;
       return jawab(hasil, set, "Pengajuan terkirim, menunggu persetujuan laboran");
     },
@@ -38,18 +38,18 @@ export const peminjamanRoutes = new Elysia({ prefix: "/api/peminjaman" })
   )
 
   // Riwayat peminjaman milik sendiri
-  .get("/saya", ({ pengguna }) => daftarPeminjamanSaya(pengguna!.id), { beforeHandle: hanyaMahasiswa })
+  .get("/saya", async ({ pengguna }) => await daftarPeminjamanSaya(pengguna!.id), { beforeHandle: hanyaMahasiswa })
 
   // Batalkan pengajuan (selama masih menunggu)
   .delete(
     "/:id",
-    ({ params, set, pengguna }) => {
+    async ({ params, set, pengguna }) => {
       const id = keId(params.id);
       if (!id) {
         set.status = 422;
         return { error: "Nomor peminjaman harus berupa angka" };
       }
-      return jawab(batalkanPeminjaman(pengguna!, id), set, "Pengajuan dibatalkan");
+      return jawab(await batalkanPeminjaman(pengguna!, id), set, "Pengajuan dibatalkan");
     },
     { beforeHandle: hanyaMahasiswa }
   )
@@ -57,13 +57,13 @@ export const peminjamanRoutes = new Elysia({ prefix: "/api/peminjaman" })
   // Kembalikan barang yang sedang dipinjam
   .put(
     "/:id/kembali",
-    ({ params, set, pengguna }) => {
+    async ({ params, set, pengguna }) => {
       const id = keId(params.id);
       if (!id) {
         set.status = 422;
         return { error: "Nomor peminjaman harus berupa angka" };
       }
-      return jawab(kembalikanBarang(pengguna!, id), set, "Barang dikembalikan, terima kasih");
+      return jawab(await kembalikanBarang(pengguna!, id), set, "Barang dikembalikan, terima kasih");
     },
     { beforeHandle: hanyaMahasiswa }
   );

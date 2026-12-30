@@ -10,7 +10,7 @@ const AKUN = [
 
 export default async function seedUsers() {
   // Isi hanya kalau tabel users masih kosong, supaya tidak dobel
-  if (db.query("SELECT 1 FROM users LIMIT 1").get()) {
+  if (await db.query("SELECT 1 FROM users LIMIT 1").get()) {
     console.log("Dilewati: akun sudah terisi");
     return;
   }
@@ -22,7 +22,7 @@ export default async function seedUsers() {
   for (const a of AKUN) {
     // Bun.password.hash mengacak password dengan algoritma yang aman
     const hash = await Bun.password.hash(a.password);
-    tambah.run(a.username, a.nama, hash, a.peran);
+    await tambah.run(a.username, a.nama, hash, a.peran);
   }
 
   console.log("Seeder akun selesai:", AKUN.length, "akun");

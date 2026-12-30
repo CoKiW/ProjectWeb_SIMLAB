@@ -93,9 +93,9 @@ try {
   harapStatus("Menandai dikembalikan yang sudah ditolak", await kirim("PUT", `/api/admin/peminjaman/${p2.data.peminjaman.id}/kembali`, laboran), 409);
 
   // Tanggal rencana kembali sudah lewat tidak bisa disetujui (dibuat langsung di database)
-  const basi = db
+  const basi = (await db
     .query("INSERT INTO peminjaman_barang (user_id, barang_id, jumlah, tanggal_pinjam, tanggal_kembali_rencana, status) VALUES (1, ?, 1, ?, ?, 'menunggu') RETURNING id")
-    .get(mouse.id, tambahHari(hariIni(), -5), tambahHari(hariIni(), -1)) as { id: number };
+    .get(mouse.id, tambahHari(hariIni(), -5), tambahHari(hariIni(), -1))) as { id: number };
   buatIds.push(basi.id);
   harapStatus("Menyetujui pengajuan yang tanggal kembalinya sudah lewat", await kirim("PUT", `/api/admin/peminjaman/${basi.id}/setujui`, laboran), 409);
 
@@ -106,7 +106,7 @@ try {
   harapStatus("Peminjaman tidak ada", await kirim("PUT", "/api/admin/peminjaman/99999/setujui", laboran), 404);
   harapStatus("Nomor bukan angka", await kirim("PUT", "/api/admin/peminjaman/abc/setujui", laboran), 422);
 } finally {
-  for (const id of buatIds) db.query("DELETE FROM peminjaman_barang WHERE id = ?").run(id);
+  for (const id of buatIds) await db.query("DELETE FROM peminjaman_barang WHERE id = ?").run(id);
   console.log(`\n(${buatIds.length} data uji sudah dihapus lagi)`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }

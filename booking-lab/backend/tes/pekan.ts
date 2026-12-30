@@ -51,16 +51,16 @@ cetak(awal.data);
 const senin = awal.data.hari.find((h: any) => h.hari === 1);
 const selasa = awal.data.hari.find((h: any) => h.hari === 2);
 const kamis = awal.data.hari.find((h: any) => h.hari === 4);
-const jadwalSenin1 = db.query("SELECT id FROM jadwal_kuliah WHERE lab_id = 1 AND hari = 1 AND slot = 1").get() as { id: number };
+const jadwalSenin1 = (await db.query("SELECT id FROM jadwal_kuliah WHERE lab_id = 1 AND hari = 1 AND slot = 1").get()) as { id: number };
 
-const liburId = db
+const liburId = (await db
   .query("INSERT INTO libur_kuliah (jadwal_id, tanggal, keterangan) VALUES (?, ?, ?) RETURNING id")
-  .get(jadwalSenin1.id, senin.tanggal, "Dosen sakit (data uji)") as { id: number };
+  .get(jadwalSenin1.id, senin.tanggal, "Dosen sakit (data uji)")) as { id: number };
 const tambahBooking = db.query(
   "INSERT INTO bookings (user_id, lab_id, keperluan, tanggal, slot_mulai, slot_selesai, status) VALUES (?, 1, ?, ?, ?, ?, ?) RETURNING id"
 );
-const b1 = tambahBooking.get(1, "Rapat himpunan", selasa.tanggal, 7, 7, "menunggu") as { id: number };
-const b2 = tambahBooking.get(2, "Belajar kelompok", kamis.tanggal, 4, 5, "disetujui") as { id: number };
+const b1 = (await tambahBooking.get(1, "Rapat himpunan", selasa.tanggal, 7, 7, "menunggu")) as { id: number };
+const b2 = (await tambahBooking.get(2, "Belajar kelompok", kamis.tanggal, 4, 5, "disetujui")) as { id: number };
 
 try {
   const sebagaiNaufal = await ambilPekan(mahasiswa);
@@ -79,7 +79,7 @@ try {
   console.log("Tanggal ngawur:", (await ambilPekan(mahasiswa, "2026-13-45")).status);
   console.log("Lab tidak ada:", (await fetch(`${BASE}/api/jadwal/pekan?lab_id=99`, { headers: { Authorization: `Bearer ${mahasiswa2}` } })).status);
 } finally {
-  db.query("DELETE FROM libur_kuliah WHERE id = ?").run(liburId.id);
-  db.query("DELETE FROM bookings WHERE id IN (?, ?)").run(b1.id, b2.id);
+  await db.query("DELETE FROM libur_kuliah WHERE id = ?").run(liburId.id);
+  await db.query("DELETE FROM bookings WHERE id IN (?, ?)").run(b1.id, b2.id);
   console.log("\n(Data uji sementara sudah dihapus lagi)");
 }

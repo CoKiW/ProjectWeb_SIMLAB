@@ -8,8 +8,8 @@ export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
   // Ajukan booking lab (hanya mahasiswa)
   .post(
     "/",
-    ({ body, set, pengguna }) => {
-      const hasil = ajukanBooking(pengguna!, body);
+    async ({ body, set, pengguna }) => {
+      const hasil = await ajukanBooking(pengguna!, body);
 
       if (!hasil.ok) {
         set.status = hasil.status;
@@ -32,14 +32,14 @@ export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
   )
 
   // Riwayat booking milik sendiri
-  .get("/saya", ({ pengguna }) => daftarBookingSaya(pengguna!.id), {
+  .get("/saya", async ({ pengguna }) => await daftarBookingSaya(pengguna!.id), {
     beforeHandle: wajibPeran("mahasiswa"),
   })
 
   // Batalkan booking milik sendiri
   .delete(
     "/:id",
-    ({ params, set, pengguna }) => {
+    async ({ params, set, pengguna }) => {
       // Nomor di alamat selalu datang sebagai teks, jadi diperiksa dan diubah jadi angka di sini
       const id = Number(params.id);
       if (!Number.isInteger(id) || id < 1) {
@@ -47,7 +47,7 @@ export const bookingRoutes = new Elysia({ prefix: "/api/bookings" })
         return { error: "Nomor booking harus berupa angka" };
       }
 
-      const hasil = batalkanBooking(pengguna!, id);
+      const hasil = await batalkanBooking(pengguna!, id);
 
       if (!hasil.ok) {
         set.status = hasil.status;

@@ -15,7 +15,7 @@ const bentukLab = t.Object({
 export const adminLabRoutes = new Elysia({ prefix: "/api/admin/labs" })
   .use(authPlugin)
 
-  .post("/", ({ body, set }) => jawabData(tambahLab(body), set, "Lab ditambahkan", 201), {
+  .post("/", async ({ body, set }) => jawabData(await tambahLab(body), set, "Lab ditambahkan", 201), {
     beforeHandle: hanyaLaboran,
     body: bentukLab,
   })
@@ -23,20 +23,20 @@ export const adminLabRoutes = new Elysia({ prefix: "/api/admin/labs" })
   // Ubah nama lab (kapasitas dan lokasi boleh ikut diubah)
   .put(
     "/:id",
-    ({ params, body, set }) => {
+    async ({ params, body, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(ubahLab(id, body), set, "Lab diubah");
+      return jawabData(await ubahLab(id, body), set, "Lab diubah");
     },
     { beforeHandle: hanyaLaboran, body: bentukLab }
   )
 
   .delete(
     "/:id",
-    ({ params, set }) => {
+    async ({ params, set }) => {
       const id = keId(params.id);
       if (!id) return nomorSalah(set);
-      return jawabData(hapusLab(id), set, "Lab dihapus");
+      return jawabData(await hapusLab(id), set, "Lab dihapus");
     },
     { beforeHandle: hanyaLaboran }
   );

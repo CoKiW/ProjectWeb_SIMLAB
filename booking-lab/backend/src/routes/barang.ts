@@ -6,4 +6,4 @@ export const barangRoutes = new Elysia({ prefix: "/api/barang" })
   .use(authPlugin)
 
   // Daftar barang beserta stok tersedia (harus login)
-  .get("/", () => daftarBarang(), { beforeHandle: wajibLogin });
+  .get("/", async () => await daftarBarang(), { beforeHandle: wajibLogin });

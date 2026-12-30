@@ -8,7 +8,7 @@ import statusDaftarAkun from "./migrations/004_status_daftar_akun";
 const daftarMigrasi = [tabelAwal, tabelUsers, bookingPakaiUser, statusDaftarAkun];
 
 // Tabel pencatat: migrasi mana saja yang sudah pernah dijalankan
-db.exec(`
+await db.exec(`
 CREATE TABLE IF NOT EXISTS migrasi (
   nama TEXT PRIMARY KEY,
   dijalankan_pada TEXT NOT NULL DEFAULT (datetime('now'))
@@ -16,14 +16,14 @@ CREATE TABLE IF NOT EXISTS migrasi (
 `);
 
 for (const m of daftarMigrasi) {
-  const sudah = db.query("SELECT 1 FROM migrasi WHERE nama = ?").get(m.nama);
+  const sudah = await db.query("SELECT 1 FROM migrasi WHERE nama = ?").get(m.nama);
   if (sudah) {
     console.log("Dilewati (sudah pernah dijalankan):", m.nama);
     continue;
   }
-  db.transaction(() => {
-    db.exec(m.sql);
-    db.query("INSERT INTO migrasi (nama) VALUES (?)").run(m.nama);
+  await db.transaction(async () => {
+    await db.exec(m.sql);
+    await db.query("INSERT INTO migrasi (nama) VALUES (?)").run(m.nama);
   })();
   console.log("Dijalankan:", m.nama);
 }

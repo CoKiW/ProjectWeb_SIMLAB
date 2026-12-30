@@ -66,14 +66,14 @@ try {
   await coba("Tanpa tiket", undefined, dasar, 401);
 
   // Kuliah yang libur boleh dipesan. Libur dicatat langsung ke database untuk uji ini.
-  const jadwal = db.query("SELECT id FROM jadwal_kuliah WHERE lab_id = 1 AND hari = 1 AND slot = 1").get() as { id: number };
-  const libur = db
-    .query("INSERT INTO libur_kuliah (jadwal_id, tanggal, keterangan) VALUES (?, ?, ?) RETURNING id")
-    .get(jadwal.id, senin, "Dosen sakit (data uji)") as { id: number };
-  await coba("Kuliah libur (Senin Jam 1) -> berhasil", naufal, { ...dasar, slot_mulai: 1, slot_selesai: 1 }, 201);
-  db.query("DELETE FROM libur_kuliah WHERE id = ?").run(libur.id);
-} finally {
-  for (const id of buatIds) db.query("DELETE FROM bookings WHERE id = ?").run(id);
+  const jadwal = (await db.query("SELECT id FROM jadwal_kuliah WHERE lab_id = 1 AND hari = 1 AND slot = 1").get()) as { id: number };
+    const libur = (await db
+      .query("INSERT INTO libur_kuliah (jadwal_id, tanggal, keterangan) VALUES (?, ?, ?) RETURNING id")
+      .get(jadwal.id, senin, "Dosen sakit (data uji)")) as { id: number };
+    await coba("Kuliah libur (Senin Jam 1) -> berhasil", naufal, { ...dasar, slot_mulai: 1, slot_selesai: 1 }, 201);
+    await db.query("DELETE FROM libur_kuliah WHERE id = ?").run(libur.id);
+  } finally {
+    for (const id of buatIds) await db.query("DELETE FROM bookings WHERE id = ?").run(id);
   console.log(`\n(${buatIds.length} data uji sudah dihapus lagi)`);
   console.log(salah === 0 ? "SEMUA PEMERIKSAAN LOLOS" : `ADA ${salah} PEMERIKSAAN YANG SALAH`);
 }
